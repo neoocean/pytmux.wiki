@@ -26,6 +26,10 @@ python3 pytmux.py
 - **[[Plugin-System]]** — 플러그인 시스템 소개(delete-to-disable·Registry 훅)
 - **[[Plugin-Authoring-Guide]]** — 플러그인 제작 심층 가이드
 
+### Claude Code 플러그인
+- **[[Claude-Code-Plugins]]** — Claude Code 관련 플러그인 모음 + 설계 철학(습관 유지 범위 내 결정론적 토큰 과사용 완화, 비결정론적 억제 로드맵)
+- 심층 개발 가이드: [[Dev-Guide-claude-code]] · [[Dev-Guide-claude-token-usage-view]] · [[Dev-Guide-claude-prompt-history]] · [[Dev-Guide-claude-resume]] · [[Dev-Guide-claude-disable-feedback]]
+
 ### 플랫폼 · 성능
 - **[[Why-pytmux-on-Windows]]** — Windows에서 tmux 대신 pytmux를 만든 이유
 - **[[Platform-Differences]]** — macOS와 Windows 동작 차이

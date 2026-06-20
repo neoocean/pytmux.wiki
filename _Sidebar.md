@@ -9,6 +9,14 @@
 - [[Plugin-System]]
 - [[Plugin-Authoring-Guide]]
 
+**Claude Code 플러그인**
+- [[Claude-Code-Plugins]]
+- [[Dev-Guide-claude-code]]
+- [[Dev-Guide-claude-token-usage-view]]
+- [[Dev-Guide-claude-prompt-history]]
+- [[Dev-Guide-claude-resume]]
+- [[Dev-Guide-claude-disable-feedback]]
+
 **플랫폼 · 성능**
 - [[Why-pytmux-on-Windows]]
 - [[Platform-Differences]]
