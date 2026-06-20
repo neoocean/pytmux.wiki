@@ -3,6 +3,7 @@
 **소개 · 사용**
 - [[Project-Overview]]
 - [[User-Manual]]
+- [[Settings-Popup]]
 - [[Single-Session-Model]]
 
 **플러그인**

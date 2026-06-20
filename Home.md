@@ -20,6 +20,7 @@ python3 pytmux.py
 ### 소개 · 사용
 - **[[Project-Overview]]** — 프로젝트 소개, 핵심 특징, 아키텍처 한눈에
 - **[[User-Manual]]** — 유저 매뉴얼(키 바인딩·명령·패널/탭/레이아웃·Claude 연동·원격)
+- **[[Settings-Popup]]** — 통합 설정 팝업(`:settings`) 사용법
 - **[[Single-Session-Model]]** — 단일 세션 모델을 채용한 이유
 
 ### 플러그인
