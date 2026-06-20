@@ -13,10 +13,17 @@
 
 ## 1. 위협 모델과 신뢰 경계
 
-```
- 사용자 ─ 키입력 ─▶ [클라이언트(Textual 앱)] ─JSON/소켓─▶ [서버] ─▶ [PTY 자식 셸/프로그램]
-                         ▲   화면=셀 그리드          │
-                         └──── screen/status ───────┘
+```mermaid
+flowchart LR
+    user["사용자"]
+    client["클라이언트 (Textual 앱)"]
+    server["서버"]
+    child["PTY 자식 셸/프로그램"]
+
+    user -->|"키입력"| client
+    client -->|"JSON/소켓"| server
+    server --> child
+    server -->|"screen/status (화면=셀 그리드)"| client
 ```
 
 pytmux 는 **단일 서버(데몬)–다중 클라이언트** 구조이며, 전송 계층은 두 가지다.

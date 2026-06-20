@@ -36,8 +36,14 @@ python3 pytmux.py
 - **[[Performance-Benchmarks]]** — 퍼포먼스 벤치마크 보고서
 
 ### 품질 · 보안
-- **[[Code-Review]]** — 코드 리뷰 결과
+- **[[Code-Review]]** — 코드 리뷰 결과(요약)
+- **[[Code-Review-Report]]** — 코드 리뷰 보고서 전문(상세)
 - **[[Security-Audit]]** — 보안 감사 결과(정적 감사 + 런타임 레드팀)
+
+### 리뷰·분석 보고서
+- **[[Performance-Review]]** — 성능 리뷰 보고서
+- **[[Feasibility-Studies]]** — 타당성 검토 모음
+- **[[Design-Tradeoffs-and-Investigations]]** — 설계 트레이드오프와 조사
 
 ### 연혁
 - **[[Development-History]]** — 시작부터 지금까지 발전 과정

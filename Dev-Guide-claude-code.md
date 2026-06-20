@@ -124,10 +124,10 @@ _ClaudeCodePlugin()` 싱글턴을 노출한다. 각 훅은 코어가 레지스�
 `Server` 클래스(`server.py`)에는 `_scan_claude`·`set_autoresume`·`refresh_usage` 같은
 메서드가 **소스에 없다**. 이들은 런타임에 합성된다:
 
-```
-server_mixin()  →  ServerClaudeMixin
-                   ↓
-   Server 의 동적 베이스 클래스로 합성(self.plugins 에 claude 가 있으면)
+```mermaid
+flowchart LR
+    A["server_mixin()"] --> B["ServerClaudeMixin"]
+    B --> C["Server 의 동적 베이스 클래스로 합성<br/>(self.plugins 에 claude 가 있으면)"]
 ```
 
 - `server_mixin()` 이 `ServerClaudeMixin` 을 반환하고, 코어가 `server_mixins()` 결과를

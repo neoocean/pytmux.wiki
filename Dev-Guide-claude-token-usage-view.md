@@ -143,17 +143,27 @@ i18n.register({
 
 ### 위젯 트리(`compose`)
 
-```
-#ubox (Vertical)        ← round $accent border, $panel background
-├─ #uhead (Horizontal)
-│  ├─ #utitle (Static)  ← "Claude 사용 한도 (/usage)"
-│  └─ #uclose (Label)   ← "[x]" 닫기 버튼 (markup=False)
-├─ #ubars  (Static)     ← 한도 막대들
-├─ #uclock (Static)     ← 다음 리셋 카운트다운(블록 시계)
-└─ #uhint  (Horizontal) ← 하단 동작 버튼 3개
-   ├─ #uref  (Label)    ← "↻ 갱신 [u]"
-   ├─ #utgl  (Label)    ← "⤢ 팝업/탭 [t]"
-   └─ #upane (Label)    ← "▭ 패널 보기 [a]"
+```mermaid
+flowchart TD
+    ubox["#ubox (Vertical) — round $accent border, $panel background"]
+    uhead["#uhead (Horizontal)"]
+    utitle["#utitle (Static) — 'Claude 사용 한도 (/usage)'"]
+    uclose["#uclose (Label) — '[x]' 닫기 버튼 (markup=False)"]
+    ubars["#ubars (Static) — 한도 막대들"]
+    uclock["#uclock (Static) — 다음 리셋 카운트다운(블록 시계)"]
+    uhint["#uhint (Horizontal) — 하단 동작 버튼 3개"]
+    uref["#uref (Label) — '↻ 갱신 [u]'"]
+    utgl["#utgl (Label) — '⤢ 팝업/탭 [t]'"]
+    upane["#upane (Label) — '▭ 패널 보기 [a]'"]
+    ubox --> uhead
+    ubox --> ubars
+    ubox --> uclock
+    ubox --> uhint
+    uhead --> utitle
+    uhead --> uclose
+    uhint --> uref
+    uhint --> utgl
+    uhint --> upane
 ```
 
 > `[x]` 와 하단 버튼의 대괄호가 Textual 마크업으로 해석돼 사라지지 않도록 `markup=False` 를 쓴다.
@@ -253,17 +263,13 @@ def client_overlay(self, app, cells, W, H, active):
 
 이 플러그인은 **소비자**다. 데이터는 claude-code 플러그인의 토큰/사용량 회계가 생산한다.
 
-```
-┌─────────────────┐   숨은 /usage 스크랩    ┌──────────────────────────┐
-│  claude-code     │ ───────────────────────▶ │ app.status.usage_limits  │
-│  (생산자)         │   refresh_usage 명령      │ app.status.usage_age_sec │
-└─────────────────┘                          └──────────────────────────┘
-                                                          │ getattr (부드럽게)
-                                                          ▼
-                                              ┌──────────────────────────┐
-                                              │ claude-token-usage-view  │
-                                              │ (소비자) — 막대/카운트다운 │
-                                              └──────────────────────────┘
+```mermaid
+flowchart TD
+    P["claude-code (생산자)"]
+    S["app.status.usage_limits<br/>app.status.usage_age_sec"]
+    C["claude-token-usage-view (소비자) — 막대/카운트다운"]
+    P -- "숨은 /usage 스크랩 · refresh_usage 명령" --> S
+    S -- "getattr (부드럽게)" --> C
 ```
 
 - **읽는 상태**: `app.status.usage_limits`(버킷별 `{reset, used, limit, …}` dict)와 `app.status.usage_age_sec`(스냅샷 나이). 항상 `getattr(..., None)` 로 **부드럽게** 읽는다.

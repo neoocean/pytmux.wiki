@@ -31,22 +31,17 @@ Claude Code 는 대화 세션을 **JSONL 기록 파일**로 디스크에 남긴�
 있으므로 서버가 직접 읽어야 정확하고(remote-attach 상황에서도 올바른 머신을 본다), 새 탭의
 패널 id race 도 피한다. 클라이언트는 목록을 요청하고 받은 결과로 모달을 띄울 뿐이다.
 
-```
-클라 명령 claude-resume
-      │  app.send_cmd("claude_list_sessions")
-      ▼
-서버 handle_server_request("claude_list_sessions")
-      │  sessions.list_sessions(limit=300)
-      ▼
-클라 handle_message(t == "claude_sessions")  →  ClaudeResumeScreen 푸시
-      │  행 선택 + Enter
-      ▼
-클라 send_cmd("claude_resume_session", session_id, cwd)
-      ▼
-서버 handle_server_request("claude_resume_session")
-      │  new_window(path=cwd) → 새 패널 pty 에 "claude --resume <id>\r" write
-      ▼
-서버 _broadcast_session(sess)  →  전 클라에 새 탭 동기화
+```mermaid
+flowchart TD
+    A["클라 명령 claude-resume"]
+    B["서버 handle_server_request('claude_list_sessions')"]
+    C["클라 handle_message(t == 'claude_sessions') → ClaudeResumeScreen 푸시"]
+    D["서버 handle_server_request('claude_resume_session')"]
+    E["서버 _broadcast_session(sess) → 전 클라에 새 탭 동기화"]
+    A -- "app.send_cmd('claude_list_sessions')" --> B
+    B -- "sessions.list_sessions(limit=300)" --> C
+    C -- "행 선택 + Enter<br/>send_cmd('claude_resume_session', session_id, cwd)" --> D
+    D -- "new_window(path=cwd) → 새 패널 pty 에 'claude --resume &lt;id&gt;\r' write" --> E
 ```
 
 **delete-to-disable**: 이 플러그인 디렉토리를 통째로 지우면 `claude-resume` 명령과 서버 회신이
