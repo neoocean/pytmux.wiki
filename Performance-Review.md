@@ -19,7 +19,7 @@ pytmux는 단일 서버(데몬)–다중 클라이언트 구조의 터미널 멀
 
 아래 [[Project-Overview]]의 다중 패널·탭 구성처럼 패널과 탭이 많을수록(특히 LLM 출력이 매 프레임 변하는 패널) 이 비용들이 곱셈으로 커진다.
 
-![다중 탭 / 다중 패널](https://raw.githubusercontent.com/wiki/pytmux/pytmux/images/08-tabs-multi.svg)
+![다중 탭 / 다중 패널](images/08-tabs-multi.svg)
 
 ---
 
@@ -80,7 +80,7 @@ def _char_cells(ch: str) -> int:
 
 이미 같은 부류의 선례가 있다(prompt-history는 바뀔 때만 전송, 행 델타 전송). status도 같은 패턴 대상이다.
 
-![출력이 쏟아지는 패널 — 스트리밍 중 30Hz 갱신](https://raw.githubusercontent.com/wiki/pytmux/pytmux/images/22-claude-real.svg)
+![출력이 쏟아지는 패널 — 스트리밍 중 30Hz 갱신](images/22-claude-real.svg)
 
 **구현 노트(무위험 변형)**: 코드 확인 결과 ① 토글 핸들러 중 12개(예산/컨텍스트)와 규칙 설정은 이미 변경을 `_send_full`(full=True)로 회신하고, ② 신규 attach도 full status를 받으며, ③ 클라 `update_status`가 이미 `msg.get(k, self.k)`로 **키 부재 시 직전 값을 유지**한다. 따라서 이 13개를 **full status에만** 싣고 주기에서 빼면 동작이 증명적으로 불변(클라 코드 변경 0). 가장 무거운 규칙 문자열과 예산/컨텍스트 12필드의 30Hz 재전송이 제거된다. **효과**: 중. **위험**: 중(프로토콜 분기 — 단, 무위험 변형은 클라 변경 0).
 
