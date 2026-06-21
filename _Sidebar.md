@@ -3,8 +3,10 @@
 **소개 · 사용**
 - [[Project-Overview]]
 - [[User-Manual]]
+- [[Screenshots]]
 - [[Settings-Popup]]
 - [[Single-Session-Model]]
+- [[Tmux-Feature-Comparison]]
 
 **플러그인**
 - [[Plugin-System]]
@@ -35,3 +37,6 @@
 
 **연혁**
 - [[Development-History]]
+
+**기여**
+- [[Contributing]]
