@@ -44,11 +44,11 @@ pytmux의 Claude Code 관련 기능은 한 가지 원칙을 공유합니다:
 **주요 기능**
 
 - **모니터링** — 숨은 `/usage` 스크랩으로 실측 세션·주간 한도를 가져와 근사 분모를 대체.
-- **자동 개입(옵트인, 결정론적)** — 토큰 리밋 자동 재개, 컨텍스트 잔량 부족 시 자동 정리(`/compact` 또는 문서화+`/clear`), 컨텍스트 하드스톱 시 즉시 `/compact`, 전송 에러 자동 재시도, idle 시 권한모드 자동 전환.
+- **보조 자동화(옵트인, 결정론적)** — 토큰 리밋 자동 재개, 전송 에러 자동 재시도, idle 시 권한모드 자동 전환, 프롬프트 단위 정리(완료마다 doc+`/clear`), 세션 종료 시 토큰 화면.
 - **표시·팝업** — 토큰 로그(`token-log`), 사용 한도 막대(`usage-panel`), 모델 변경(`model`), 시작 규칙 편집(`claude-rules`).
-- **알림만** — 장기 턴·반복 루프 경고, 모델 과선택 힌트(가벼운 모델 고려 — 자동 전환은 설계상 비채택).
+- **알림만** — 장기 턴·반복 루프 경고(`⚠`).
 
-![토큰 절감 설정 팝업(token-saver)](images/23-token-saver.svg)
+![Claude 설정 팝업(token-saver)](images/23-token-saver.svg)
 
 상태줄 토큰 영역을 클릭하면 **토큰 사용량 팝업**이 열립니다. 노트북 탭으로 기간(시/일/주/월)·계정·세션·한도 뷰를 한 번에 한 차원씩 보여 줍니다.
 
@@ -82,7 +82,7 @@ Claude가 그리는 권한모드 footer를 클릭하면 auto/default/plan 선택
 
 ![원격 제어 팝업 — [r]로 /rc 토글](images/25-remote-control.svg)
 
-**주요 명령:** `token-saver` · `token-log` · `usage-panel` · `claude-usage` · `model` · `claude-rules`. **토글:** `auto-resume` · `auto-doc-clear` · `auto-compact` · `auto-hardstop`(기본 on) · `auto-retry`(기본 on) · `claude-auto-mode` · `auto-launch`(기본 on) · `model-hint`(기본 off).
+**주요 명령:** `token-saver` · `token-log` · `usage-panel` · `claude-usage` · `model` · `claude-rules`. **토글:** `auto-resume` · `auto-retry`(기본 on) · `auto-token-on-exit`(기본 on) · `claude-auto-mode` · `auto-launch`(기본 on) · `prompt-clear`.
 
 → 심층 개발 가이드: [[Dev-Guide-claude-code]]
 
@@ -149,22 +149,22 @@ Claude Code의 피드백 권유 표면 두 가지를 **폭을 유지한 채 공�
 
 ---
 
-## 토큰 과사용 완화 기능 한눈에
+## Claude 보조 자동화 한눈에
 
 모든 항목은 **결정론적 규칙**이며, 사용자의 평소 사용 흐름을 끊지 않도록 설계됐습니다.
+
+> 이전의 토큰 과사용 자동 완화(실측 한도 게이트·컨텍스트 자동 정리/`auto-compact`·`auto-doc-clear`·하드스톱 자동 `/compact`·예산 계획 유도·모델 과선택 힌트)는 제거됐습니다. 토큰 추적·표시는 그대로 유지되고, 자동화는 아래의 옵트인 보조 동작만 남습니다.
 
 | 기능 | 결정론적 규칙(트리거 → 동작) | 습관 영향 최소화 방식 |
 |---|---|---|
 | 사용량 가시화 | 화면 스크랩 → 상태줄 배지·토큰 로그·`/usage` 한도 막대 | 표시만, 어떤 입력도 가로채지 않음 |
-| 실측 게이트(`usage_gate_session_pct`/`week_pct`) | 실측 5h/주간 % ≥ 임계 → 자동 액션 무장 | 기본 게이트만, 부재/stale/계정 불일치 시 fail-open |
-| 컨텍스트 자동 정리(`auto-compact`/`auto-doc-clear`) | 잔량 < 임계 **그리고 응답 완료 경계** → `/compact` 또는 문서화+`/clear` 1회 | 턴 도중 개입 금지, 빈도 상한 |
-| 컨텍스트 하드스톱(`auto-hardstop`, 기본 on) | "Context limit reached" 신호 → 즉시 `/compact` | 명시적 하드스톱 신호에만 반응 |
 | 토큰 리밋 자동 재개(`auto-resume`) | 출력의 해제 시각 도달 → 재개 메시지 입력 | 패널별 옵트인, `AR` 배지로 가시화 |
 | 전송 에러 자동 재시도(`auto-retry`, 기본 on) | 전송 에러 감지 → 재시도 | 사용자 의도 메시지만 재전송 |
 | 권한모드 자동 전환(`claude-auto-mode`) | idle 진입 → 권한모드 `auto` | `bypass`는 명시 의도라 건드리지 않음 |
+| 프롬프트 단위 정리(`prompt-clear`) | 응답 완료 경계 → 진행상황 문서화 + `/clear` | 옵트인, 완료 경계에서만 |
 | 시작 규칙 주입(`claude-rules`) | 새 세션/`/clear` 직후 첫 프롬프트 → 규칙 주입 | 사용자가 직접 작성한 규칙만 |
-| 무장 액션 카운트다운(`⏳`) | 자동 액션 대기 → 남은 초 표시 | 사용자 입력 시 즉시 취소 |
-| 모델 과선택 힌트(`model-hint`, 기본 off) | 무거운 모델 반복 + 컨텍스트 여유 → 힌트 배지 | **알림만**, 자동 전환 없음 |
+| 무장 액션 카운트다운(`⏳`) | 토큰리밋 자동재개 대기 → 남은 초 표시 | 사용자 입력 시 즉시 취소 |
+| 장기 턴·반복 루프 경고(`⚠`) | 한 턴이 길거나 동일 출력 반복 → 경고 배지 | **알림만**, 자동 개입 없음 |
 
 ## 로드맵: 비결정론적 토큰 억제 (계획)
 

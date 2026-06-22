@@ -86,6 +86,9 @@ def _char_cells(ch: str) -> int:
 
 ### C5. `_account_token_total` — status 빌드당 1회로 [검증됨]
 
+> **참고(2026-06):** 토큰 과사용 완화 제거와 함께 `_budget_level_for`/`budget_level` 배지 경로가
+> 사라져, 아래 두 번째 순회(예산 레벨 계산)는 이제 존재하지 않는다 — 이 항목은 기록 보존용이다.
+
 `_status_msg`가 한 번 만들어질 때 `_account_token_total`이 **두 번** 전 패널을 순회한다 — 직접(`:121`)과 `_budget_level_for`가 내부에서(`:190`) 한 번 더. 이 함수는 세션→탭→패널 중첩 순회 전체를 돌며 계정 일치분을 합산한다. status가 스트리밍 중 30Hz로 빌드되므로 그 빈도로 2× 전 패널 합산.
 
 **개선**: 진입에서 합계를 **한 번** 계산해 `claude_tokens`·`tok5h_pct`·`budget_level`에 공유. **효과**: 낮음(10+ 패널·다세션서 합산 절반). **위험**: 낮음.

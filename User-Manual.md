@@ -572,33 +572,34 @@ Claude Code 가 패널 하단에 그리는 권한모드 footer(`auto mode on …
 
 - `claude-auto-mode on` — idle 진입 시 자동으로 오토모드로 맞춥니다.
 
-### 11.6 시작 규칙 / 자동 문서화-clear
+### 11.6 시작 규칙
 
 - `claude-rules` — 시작 규칙을 편집해 두면 새 세션이나 `/clear` 직후 첫 프롬프트에
   자동 주입됩니다.
 
 ![Claude 시작 규칙](images/28-claude-rules.svg)
-- `auto-doc-clear on` — Claude 가 30초 이상 idle 일 때 진행상황을 문서화한 뒤 `/clear`
-  를 자동 수행합니다.
 
-### 11.7 토큰 과사용 완화 설정 (`token-saver`)
+### 11.7 Claude 보조 자동화 설정 (`token-saver`)
 
-`token-saver`(별칭 `claude-settings`)로 **토큰 절감 자동 개입 설정 팝업**을 엽니다. 각 행을
-`Enter`(또는 클릭)로 토글/순환합니다. 모든 자동 개입은 **기본 OFF**(옵트인)입니다.
+`token-saver`(별칭 `claude-settings`)로 **Claude 보조 설정 팝업**을 엽니다. 각 행을
+`Enter`(또는 클릭)로 토글/순환합니다.
 
-![토큰 세이버](images/23-token-saver.svg)
+> 이전의 토큰 과사용 자동 완화(컨텍스트 잔량 자동 정리·하드스톱 자동 `/compact`·실측
+> 한도 게이트·일/세션/계정 예산·모델 과선택 힌트)는 제거됐습니다. 토큰 추적·로그·상태줄
+> 표시는 그대로이고, 설정 팝업에는 아래의 옵트인 보조 동작만 남습니다.
 
-- **자동재개 / 예산 초과 시 재개 보류** — 리밋 해제 후 자동 `continue`, 예산 초과면 보류.
-- **잔량 부족 시 자동 정리 / 정리 방식·임계·빈도 상한** — 컨텍스트 잔량이 임계 밑이면
-  응답 완료 경계에서 `/compact`(또는 문서화→`/clear`)를 1회 수행.
-- **일·세션·5시간·계정 합계 예산** — 누계가 예산의 80%/100% 도달 시 상태줄에 `⚠예산`
-  경고. 계정 합계 예산을 넘으면 같은 계정 세션 중 **가장 꽉 찬 idle 부터** 정리합니다.
+![Claude 설정 팝업](images/23-token-saver.svg)
+
+- **토큰리밋 자동재개** — 리밋이 풀리는 시각에 자동으로 `continue` 를 보냅니다.
+- **세션 종료 시 토큰 사용량 화면** — 세션이 끝나면 한도 요약을 패널에 표시합니다.
+- **권한모드 자동 오토** — idle 진입 시 권한모드를 `auto` 로 맞춥니다(`bypass` 는 건드리지 않음).
+- **프롬프트 단위 클리어** — 응답이 끝날 때마다 진행상황을 문서화한 뒤 `/clear` 합니다.
 - **장기 턴 / 반복 루프 경고** — 한 턴이 너무 오래 돌거나(폭주 의심) 같은 출력이 반복되면
   (루프 의심) 상태줄에 `⚠` 배지로 알립니다(알림만, 자동 개입 없음).
 
-또한 **PTY 밖 알림 훅**으로 자리를 비웠을 때도 알림을 받을 수 있습니다 — 예산/리밋/무장된
-자동액션 시 `set-hook claude-budget-over 'run-shell …'` 등으로 데스크톱 알림·소리에
-연결합니다(기본 미바인딩).
+또한 **PTY 밖 알림 훅**으로 자리를 비웠을 때도 알림을 받을 수 있습니다 — 리밋 도달·무장된
+자동재개 시 `set-hook claude-limit 'run-shell …'`(또는 `claude-auto-armed`) 등으로 데스크톱
+알림·소리에 연결합니다(기본 미바인딩).
 
 ### 11.8 사용량 한도 조회 (`/usage`)
 
@@ -927,7 +928,7 @@ tmux 의 윈도우 명령 이름과 별칭을 **둘 다** 받습니다.
 | 명령 | 동작 |
 |------|------|
 | `token-log` / `token-usage` | 토큰 사용량 팝업(기간·계정·세션 뷰 + 실측 한도) |
-| `token-saver` / `claude-settings` | 토큰 절감 설정 팝업(자동 개입·임계·실측 게이트) |
+| `token-saver` / `claude-settings` | Claude 보조 설정 팝업(자동재개·세션종료 토큰화면·오토모드·프롬프트 클리어·경고) |
 | `usage-view` | 사용 한도 막대 + 다음 리셋 카운트다운 화면 |
 | `claude-usage` / `usage-panel` | 그림자 `/usage` 갱신 / 한도 막대 그래프 |
 | `prompt-history` / `prompts` / `ph` | Claude 프롬프트 히스토리 팝업·미리보기 |
@@ -935,11 +936,10 @@ tmux 의 윈도우 명령 이름과 별칭을 **둘 다** 받습니다.
 | `claude-rules` | 시작 규칙 편집(새 세션/clear 후 자동 주입) |
 | `claude-auto-mode on\|off` | idle 시 권한모드 자동 오토모드 전환 |
 | `auto-launch on\|off` | 새 세션 시작 시 `/rc`(원격 제어)+권한 `auto` 1회 자동 적용(기본 ON) |
-| `auto-doc-clear on\|off` | 30초 idle 시 자동 문서화 + `/clear` |
-| `auto-compact on\|off` | 30초 idle 시 자동 `/compact` |
-| `auto-hardstop on\|off` | 컨텍스트 하드스톱 시 즉시 자동 `/compact`(기본 OFF) |
 | `auto-retry on\|off` | 전송 에러 1분 뒤 `계속` 자동 주입(기본 ON) |
 | `auto-resume on\|off` | 토큰 리밋 자동 재개 |
+| `prompt-clear on\|off` | 응답 완료마다 진행상황 문서화 + `/clear` |
+| `auto-token-on-exit on\|off` | 세션 종료 시 토큰 사용량 화면 표시(기본 ON) |
 
 ### 키 바인딩 / 진단 / 운영
 

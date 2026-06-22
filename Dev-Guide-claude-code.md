@@ -213,7 +213,7 @@ busy 중에도 보이므로 busy 를 먼저):
 3. **포맷 미인식 가시화**(§3.7): 파서가 None 인데 포그라운드 프로세스가 실제
    `claude` 면(`_fg_is_claude`, ps 검사라 throttle) `_update_fmt_unknown` 이 ⚠ 경고를
    세워 추적 중단을 가시화한다(화면 포맷과 무관한 ground-truth).
-4. 원격 제어 메뉴 자동 Dismiss·하드스톱 자동복구·실측 한도 캡처(패널/인라인).
+4. 원격 제어 메뉴 자동 Dismiss·실측 한도 캡처(패널/인라인).
 5. **세션 경계 처리**:
    - `None→Claude`: 토큰 누계 리셋·세션 id 부여·계정 재감지·시작 규칙 주입 예약·
      auto-launch(`/rc`+권한 auto) 예약·컨텍스트 디바운스 해제.
@@ -230,10 +230,14 @@ busy 중에도 보이므로 busy 를 먼저):
 
 ---
 
-## 5. 결정론적 토큰 완화 개입과 트리거
+## 5. 보조 자동 개입과 트리거
 
 모든 개입은 **고정 규칙·임계값**이고 토글로 켜고 끈다(대부분 기본 OFF 또는 안전
 기본값). `token-saver` 팝업에서 토글하며 `opts.json` `plugin_opts` 에 영속한다.
+
+> 이전의 토큰 과사용 자동 완화(실측 한도 게이트·컨텍스트 잔량 자동 정리·하드스톱 자동
+> `/compact`·예산 계획 유도·모델 과선택 힌트)는 제거됐다. 토큰 추적·표시는 유지되고,
+> 자동 개입은 아래의 옵트인 동작만 남는다.
 
 ![token-saver 설정](images/23-token-saver.svg)
 
@@ -246,49 +250,27 @@ busy 중에도 보이므로 busy 를 먼저):
 ### 5.2 토큰 리밋 자동재개 (`autoresume`)
 - 트리거: `claude_state == "limit"` + `parse_reset_delay` 로 리셋 시각 파싱.
 - `_maybe_schedule_resume` 가 `delay + 5초` 뒤 `_fire_resume` 예약.
-- `_fire_resume`: 화면이 **여전히 limit** 이고 **실측 게이트를 안 넘었을 때만**
-  `resume_msg`("continue") 주입.
-- **실측 게이트**(`_usage_gate_over`): `/usage` 실측 세션%가 `usage_gate_session_pct`
-  (기본 95) 이상이면 자동재개 보류 — 한도 직전에 더 태우지 않는다. 실측 부재·stale·
-  계정 불일치면 fail-open(개입 안 함).
+- `_fire_resume`: 화면이 **여전히 limit** 일 때만 `resume_msg`("continue") 주입.
 
 ![자동재개](images/12-claude-autoresume.svg)
 
-### 5.3 컨텍스트 하드스톱 즉시 `/compact` (`auto_hardstop`)
-- 트리거: `claude_context_hardstop(txt)` True(컨텍스트 꽉 참, 시간이 지나도 안 풀림).
-- idle-기반 `auto_compact`(N초 지속 후)와 **다른 트리거** — **즉시** `/compact` 1회 주입.
-- `_hardstop_fired` 로 같은 하드스톱 화면 반복 주입 방지(화면 벗어나면 재무장),
-  `_auto_cc_blocked` 쿨다운으로 연속 압축 방지.
-
-### 5.4 컨텍스트 잔량 자동 정리 (`ctx_autoclear`, M11)
-- 트리거: busy→idle **완료 경계**(가장 값싼 정리 시점)에서 `claude_context_pct < ctx_threshold`.
-- 방식(`ctx_action`): `"compact"`(`/compact` 한 줄) 또는 `"doc-clear"`(문서화+`/clear` 상태기계).
-- 빈도 상한(`ctx_min_interval`, M14)·디바운스(`_ctx_fired`, 임계+5%p 회복 시 재무장).
-- **우선순위 정리**(M15): 실측 사용량이 게이트 임계 이상이고 이 패널이 그 계정에서
-  **가장 꽉 찬 idle 세션**이면, 개별 임계 미만이 아니어도 정리 — 멀티세션 누적 시
-  가장 비싼 세션부터 비운다.
-
-### 5.5 전송 에러 자동 재시도 (`claude_auto_retry`, 기본 ON)
+### 5.3 전송 에러 자동 재시도 (`claude_auto_retry`, 기본 ON)
 - 트리거: `_hdr_claude`(디바운스된 Claude 신호) + `claude_api_error(txt)` + autoresume 미무장.
 - 백오프 `_RETRY_DELAYS = (60, 120, 300)` — 1·2차 빠른 재시도 후 **5분 케이던스로 무기한**.
 - `_fire_retry`: 여전히 에러이고 busy 아닐 때만 "계속" 주입.
 
-### 5.6 idle 자동 정리 (`auto_doc_clear` / `auto_compact`)
-- 트리거: idle 이 N초(기본 30초) 지속. `_adc_arm`/`_acpt_arm` 으로 무장, idle 끊기면 해제.
-
-### 5.7 권한모드 자동 전환 (`claude_auto_mode`, M13 plan 유도)
+### 5.4 권한모드 자동 전환 (`claude_auto_mode`)
 - idle 시 권한모드를 shift+tab 폐루프로 순환 주입. `bypass`(명시적 위험)는 불간섭.
-- 실측 한도 압박(게이트 임계의 80%) 시 `claude_budget_plan` 이 `plan` 모드 유도.
 
 ![권한모드](images/13-perm-mode.svg)
 
-### 5.8 알림 전용(개입 없음)
-- **장기 턴 경고**(`long_turn`)·**반복 루프 경고**(`repeat_alert`, `track_repeat`).
-- **모델 과선택 힌트**(`model_overselect_hint`): Opus 로 반복 작업 + 컨텍스트 여유
-  충분이면 "가벼운 모델 고려" 헤더 힌트만. **자동 모델 전환은 설계상 비채택** — 모델
-  교체는 작업 의미를 바꿀 위험이 커서.
+### 5.5 프롬프트 단위 정리 (`prompt_clear`)
+- 응답 완료 경계마다 진행상황 문서화 + `/clear` 1회. 옵트인이며 **완료 경계에서만** 동작.
 
-### 5.9 세션 종료 시 토큰 화면 (`auto_token_on_exit`, 기본 ON)
+### 5.6 알림 전용(개입 없음)
+- **장기 턴 경고**(`long_turn`)·**반복 루프 경고**(`repeat_alert`, `track_repeat`).
+
+### 5.7 세션 종료 시 토큰 화면 (`auto_token_on_exit`, 기본 ON)
 - `_hdr_claude` True→False(30프레임 디바운스 = 진짜 종료) + `_claude_really_exited`
   (포그라운드 셸 복귀 교차검증) 시 한도 요약을 패널 스크롤백에 주입.
 
@@ -375,8 +357,7 @@ unknown 폴딩(`fold_unknown`)·tzoff 기반 버킷 키(`bucket_key`)가 순수 
 ![사용량 패널](images/29-usage-panel.svg)
 
 > 그림자 세션이 폰/데스크탑 앱과 **다른 계정**이면 한도 %가 실제로 다르므로, 사용자가
-> 눈으로 대조할 수 있게 `account` 를 결과에 함께 싣는다. 계정이 패널과 다르면 게이트는
-> 그 한도로 이 패널을 막지 않는다(`_usage_gate_pcts` fail-open).
+> 눈으로 대조할 수 있게 `account` 를 결과에 함께 싣는다.
 
 ---
 
