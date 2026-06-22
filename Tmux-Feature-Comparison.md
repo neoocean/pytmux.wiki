@@ -74,7 +74,8 @@ tmux 가 제공하는 기능들을 검토해 pytmux 가 갖추면 좋을 기능�
 | **상단 탭바** | (tmux 없음) | 상단 탭바(탭 목록 + 마지막 탭 오른쪽 [+]) **항상 표시(기본)**. 탭 닫기 [x] 는 콘텐츠 오른쪽 위로 분리. 마우스 클릭, ESC 모드 위 방향키로 포커스→←→ 선택→Enter 전환, 폭 초과 시 ◀▶ 스크롤. `set tab-bar auto`(2개↑일 때만) | P1 | ✅ |
 | **마지막 탭 토글** | `prefix l` (last-window) | 직전 탭으로 복귀 | P1 | ✅ |
 | **탭 재정렬/이동** | `prefix .` (move-window), swap-window | 인덱스 변경·교환(`move-tab`/`swap-tab`). 현재 탭 좌/우/맨앞/맨뒤(`move-tab-left/right/first/last`), **탭바 마우스 드래그**, ESC 탭바 포커스에서 **Shift+←→ 이동 후 Enter 확정** | P2 | ✅ |
-| **탭 선택기(트리)** | `prefix w` (choose-tree) | 탭 트리 모달에서 선택→전환 | P1 | ✅ |
+| **탭 선택기(트리)** | `prefix w` (choose-tree) | 탭 트리 모달에서 선택→전환(고정 탭은 `*` 표식) | P1 | ✅ |
+| **탭 고정(핀)** | (tmux 없음) | 자주 쓰는 탭을 탭바 **오른쪽 고정 구역**(`‖` 구분자·`*` 글리프)에 분리 → 스크롤돼도 항상 보이고 실수 닫기 방지. `prefix P`·`ESC P`·메뉴·명령(`pin-tab`/`unpin-tab`/`pin-toggle`)·**경계 너머 드래그 토글**. remote-attach 병합 원격 탭도 로컬 뷰에서 고정 | P2 | ✅ |
 | **디렉토리 트리(NCD)** | `ncd`(별칭 `nc`) | Norton Change Directory 풍 — 루트→현재 cwd 펼친 디렉토리 전용 트리 모달. ↑↓ 이동·→펼치기(지연)·←접기·**이름 타이핑 speed search**·**Enter=현재 패널 cd**·**⇧Enter/^O=그 디렉토리 새 패널**·Esc | P2 | ✅ |
 | **자동 이름(automatic-rename)** | automatic-rename | 활성 패널 포그라운드 명령으로 2초마다 탭 이름 갱신, 수동 rename 시 해제 | P2 | ✅ |
 | **활동/벨 모니터링** | monitor-activity, monitor-bell | 비활성 탭 출력(#)·벨(!)을 탭/상태줄 플래그로 표시 | P2 | ✅ |
