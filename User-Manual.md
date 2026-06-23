@@ -480,6 +480,18 @@ detach                           # 앱만 떼기(셸 유지)
 - 명령 `paste-clipboard` (= `Ctrl+V`) — OS 클립보드(텍스트/이미지) 붙여넣기.
 - 명령 `send-escape` — 활성 패널에 ESC 전달(`Shift+ESC` 가 안 먹는 터미널용).
 
+### 붙여넣기 테두리 정화 (`strip-box-drawing`)
+
+OS(터미널) **네이티브** 마우스 드래그로 pytmux 화면을 복사하면 패널 좌/우 경계의
+박스드로잉(`│ ├ ┤ ─` 등)이 줄 앞·뒤에 딸려 들어와 코드 붙여넣기가 깨집니다.
+`strip-box-drawing`(**기본 ON**)은 붙여넣기(`Ctrl+V`/`paste-clipboard`) 경로에서 줄
+앞·뒤의 박스드로잉 런만 떼고 테두리 전용 줄은 버려 이 오염을 제거합니다.
+
+- 줄 **내부** 박스드로잉(markdown 표·아트)·원래 빈 줄·ASCII `|`·들여쓰기는 보존하므로
+  일반 텍스트엔 안전합니다(박스드로잉이 없으면 무동작). 터미널 bracketed paste 는 제외.
+- 토글: `settings` → 입력 → "붙여넣기 테두리 제거", 또는 `strip-box-drawing on|off`.
+- 자세한 설명은 [[Settings-Popup#붙여넣기-테두리-정화]].
+
 ### Shift 조합 키 패스스루
 
 `Shift+Enter`(줄바꿈 LF) · `Shift+Tab`(backtab/CSI Z) · `Shift+Escape`(ESC) 는 prefix
@@ -836,6 +848,9 @@ set mouse on
 # 휠 스크롤백을 pytmux 가 처리(기본). 일부 터미널에서 스크롤백이 안 열릴 때 유지.
 set alt-scroll on              # off = 터미널 기본 동작에 맡김
 
+# 붙여넣기 시 패널 테두리(박스드로잉) 제거(기본 ON, 일반적으로 유지)
+set strip-box-drawing on       # off = 정화 없이 클립보드 원문 그대로 붙여넣기
+
 # 상단 탭바: always(기본)=탭 하나여도 표시 / auto=2개 이상일 때만
 set tab-bar always
 
@@ -944,6 +959,7 @@ tmux 의 윈도우 명령 이름과 별칭을 **둘 다** 받습니다.
 | 명령 | 동작 |
 |------|------|
 | `paste-clipboard` | OS 클립보드(텍스트/이미지) 붙여넣기 (= Ctrl+V) |
+| `strip-box-drawing on\|off` | 붙여넣기 시 패널 테두리(박스드로잉) 제거 토글(기본 ON) |
 | `send-escape` | 활성 패널에 ESC 전달 |
 
 ### Claude

@@ -73,7 +73,7 @@ ssh 안에서 pytmux 를 또 띄우는 중첩 대신, 다른 머신의 pytmux �
 병합되고, 그 탭을 보는 동안 **패널 외곽선까지 분홍**이라 로컬과 한눈에 구분됩니다. 원격
 셸에서 그냥 `pytmux` 를 쳐도 바깥 pytmux 가 자동으로 어태치합니다(`nest-auto-attach`, 기본 ON).
 
-![원격 pytmux 탭 어태치 — 분홍 탭바(⇄office1:cmd)·분홍 패널 외곽선](images/34-remote-attach.svg)
+![원격 pytmux 탭 어태치 — 분홍 탭바(⇄remote:cmd)·분홍 패널 외곽선](images/34-remote-attach.svg)
 
 > 전제는 키 인증 또는 ControlMaster 설정이며, 원격 실행은 바깥 remote-attach 로 자동 승격됩니다.
 
