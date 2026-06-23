@@ -70,11 +70,13 @@ A 가 깨지는 이유가 본질적이다:
 추가하고, 작성창 UI 는 모달로 둔다.
 
 **구현 결과**: 권고안 B 구현 완료. ESC 모드에서 `Insert` 키로 진입(옵트인) → `ComposePromptScreen`
-모달(Textual `TextArea`, soft_wrap)에서 네이티브 블록 선택 편집 → `Ctrl+S`=투입, `Esc`=취소.
-Enter 는 TextArea 줄바꿈이라 투입 키로 못 써 `Ctrl+S` 로 둔다. 투입은 자식이 bracketed paste 를
+모달(Textual `TextArea`, soft_wrap)에서 네이티브 블록 선택 편집. 키는 **Claude Code 프롬프트와
+동일하게** `Enter`=투입(전송)·`Shift+Enter`(또는 `Ctrl+J`)=줄바꿈으로 맞추고(`Ctrl+S`도 대체
+투입), `Esc`=취소다. 선택은 `Shift+방향키`/`Home`/`End`(블록)와 **`Ctrl+A`=전체 선택**을 지원해
+범위 삭제·교체 편집이 된다(자식 프롬프트엔 없는 편집). 투입은 자식이 bracketed paste 를
 켰을 때 `ESC[200~…ESC[201~` 로 감싸 멀티라인이 줄마다 제출되지 않게 하고, **끝에 Enter 를 붙이지
-않아 자동 제출되지 않는다**(사용자가 직접 Enter). 전용 테스트로 진입/투입/취소/네이티브 선택
-삭제를 커버하며 회귀 green.
+않아 자동 제출되지 않는다**(사용자가 직접 Enter). 전용 테스트로 진입/투입/취소/네이티브 블록
+선택 삭제·`Ctrl+A` 전체 선택을 커버하며 회귀 green.
 
 ---
 

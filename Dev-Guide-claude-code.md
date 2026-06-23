@@ -296,13 +296,17 @@ DB 파일은 **플러그인 디렉터리 하위 `db/`** 에 산다(delete-to-dis
 포함). `PYTMUX_HOME` 설정 시 `<home>/db/` 로, `PYTMUX_TOKENS_DB` 로 강제 지정 가능
 (테스트 격리). 첫 연결 시 레거시 위치에서 1회 마이그레이션(WAL 사이드카 동반).
 
-**`PRAGMA user_version` = 5**. WAL 모드 + `synchronous=NORMAL`(응답마다 fsync 안 함).
+**`PRAGMA user_version` = 8**. WAL 모드 + `synchronous=NORMAL`(응답마다 fsync 안 함).
 
 ```
-TABLE usage   (ts, tab, pane, session, account, tokens, tzoff)
-TABLE limits  (ts, account, session_pct, session_reset,
-               week_all_pct, week_all_reset,
-               week_sonnet_pct, week_sonnet_reset, source)
+TABLE usage      (ts, tab, pane, session, account, tokens, tzoff, model)
+TABLE limits     (ts, account, session_pct, session_reset,
+                  week_all_pct, week_all_reset,
+                  week_sonnet_pct, week_sonnet_reset, source)
+TABLE usage_xc   (xkey PK, ts, session_uuid, tab, pane, pytmux_session,
+                  model, account, input, output, cache_create, cache_read,
+                  is_sidechain)              -- 트랜스크립트 권위(cache 포함)
+TABLE usage_xc_cursor (path PK, offset, mtime)   -- 증분 테일 오프셋
 ```
 
 | 버전 | 내용 |
@@ -312,6 +316,9 @@ TABLE limits  (ts, account, session_pct, session_reset,
 | v3 | **데이터 정리**: 잔상 가드 이전에 쌓인 중복 커밋(60초 내 같은 pane·session·tokens 연쇄)을 첫 건만 남기고 `usage_dup_archive` 로 격리(하드 삭제 아님). |
 | v4 | **데이터 정정**: `@` 없는 가짜 계정(화면 스크랩 약신호가 적재한 산문 구절)을 unknown 으로 일괄 정정. 원값은 `usage_acct_fixlog` 에 보존. |
 | v5 | `usage.tzoff`(쓰기 시점 로컬 UTC 오프셋) 컬럼 추가 — DST/여행으로 시스템 tz 가 바뀌어도 hour 버킷이 재분류되지 않게(레거시 NULL 은 시스템 로컬 폴백). |
+| v6 | `usage.model`(적재 시점 활성 모델 배지) 컬럼 추가 — 티어별 지출·과티어 정량 측정. 레거시 NULL=미상. |
+| v7 | **§10-D 트랜스크립트 회계**: `usage_xc`·`usage_xc_cursor` 추가. 스크랩 `usage`(footer `↑/↓`)는 cache 를 못 봐 실제의 **~0.4%**(≈230× 과소)만 잡으므로, `~/.claude/projects/*.jsonl` 의 `message.usage` 4항목(input·output·cache_creation·cache_read)을 PK=`xkey`(멱등 `INSERT OR IGNORE`)로 별도 적재한다. cache 포함 정확 누계는 이 테이블이 담당. |
+| v8 | `usage_xc.account` 컬럼 추가 — 트랜스크립트엔 계정 라벨이 없어 ingest 시 `pane._claude_account` 로 채운다(백필된 레거시 행은 NULL→unknown). 이로써 cache 포함 누계를 **계정별**로도 집계(팝업 계정 뷰·상태줄 계정 Σ). |
 
 마이그레이션은 단계별로 실패 시 `user_version` 을 보류해 다음 connect 에서 재시도한다.
 
@@ -325,9 +332,20 @@ TABLE limits  (ts, account, session_pct, session_reset,
 서버는 records 만 돌려주고(`request_token_log` 회신), 클라가 `aggregate`/`agg_view`
 로 시/일/주/월×계정/세션 버킷을 라운드트립 없이 만든다. 신뢰 계정 판정(`is_trusted`)·
 unknown 폴딩(`fold_unknown`)·tzoff 기반 버킷 키(`bucket_key`)가 순수 규칙으로 공유된다.
-서버는 추가로 `total_all`(전체 이력 합)·`daily`(일자별 합성 레코드)·`reconcile`(실측
+서버는 추가로 `total_all`(스크랩 활동 Σ)·`daily`(일자별 합성 레코드)·`reconcile`(실측
 Δ vs 스크랩 Σ 대사)·`daily_pct`/`hourly_pct`/`hourly_week_pct`(권위 `/usage` 한도 %)를
 함께 보낸다.
+
+> **§10-D 표시층 캐시포함**: `usage_xc`(트랜스크립트, cache 포함)가 차 있으면
+> `request_token_log` 회신의 `records`·`daily` 를 **cache 포함**(`xc_query_records`·
+> `xc_daily_breakdown`)으로 보낸다 — 스크랩 `usage` 행과 **동일한 행 구조**(tokens 만
+> `input+output+cache_create+cache_read` full, `session`=`pytmux_session`)라 클라 집계
+> 코드는 무변경이다. 따라서 팝업 **기간/세션/계정/모델 상세표**가 그대로 cache 포함
+> 수치가 된다. 스크랩 `usage`(footer `↑/↓`, ~0.4%)는 `total_all` 로만 남아 팝업
+> 요약줄에 `activity~` 보조신호로 표기된다. 상태줄 계정 Σ(`claude_tokens`)도
+> `_account_token_total_xc`(usage_xc full)로 보내며, 단일 계정이면 전체 full(unknown
+> 포함)을, 다중 계정이면 계정별 full 을 쓴다(usage_xc 미보유/빈 테이블이면 스크랩 폴백).
+> 요약 Σ 는 `xc_totals`(full/footer/cache_read/cache_create/ratio)를 1차값으로 보인다.
 
 ![토큰 로그](images/24-token-log.svg)
 
