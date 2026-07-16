@@ -25,6 +25,32 @@ git commit
 git push
 ```
 
+## Perforce 미러에 함께 게시할 때
+
+이 저장소는 git 과 별개로 **Perforce 미러**를 함께 쓴다(코드 변경은 양쪽에 올린다).
+p4 를 안 쓰는 기여자는 이 절을 건너뛰어도 된다 — git PR 만으로 충분하다.
+
+p4 의 "열림(open)"은 브랜치가 아니라 **워크스페이스 전역 상태**라, 한 클라이언트를
+여러 작업(사람/세션)이 공유하면 남의 작업 파일이 내 changelist 로 흘러든다. 특히
+**changelist 를 만드는 것만으로 딸려온다** — `p4 change -o | p4 change -i` 는 스펙의
+`Files:` 에 **default changelist 에 열린 파일이 전부** 실려 새 CL 로 끌려 들어간다
+(`created with N open file(s)` 가 그 신호). 확인 없이 submit 하면 **남의 작업을 대신
+올린다**(실제로 반복 발생).
+
+그러니 **제출 직전** 부정 게이트를 돌리고, 0 이 아니면 멈춘다:
+
+```sh
+# 내 프로젝트 밖 파일은 default 로 추방(빈 입력이어도 안전)
+p4 opened -c <CL> | sed 's/#.*//' | grep -v "/pytmux/" | xargs p4 reopen -c default
+
+# 0 이어야 제출한다
+p4 opened -c <CL> | grep -vc "/pytmux/"
+p4 submit -c <CL>
+```
+
+같은 파일을 동시에 편집했을 수 있으니, 텍스트 파일은 `p4 diff` 의 hunk 가 **내 것만**
+인지도 함께 본다(`git diff` 와 대조).
+
 ## 코드/문서 규칙
 
 - 설계 변경은 먼저 `docs/DESIGN.md` 에 반영한 뒤 구현한다.
@@ -54,13 +80,20 @@ git push
 
 - UI(테두리색·상태줄·팝업·탭바 등)나 매뉴얼 장면을 바꿨으면 **커밋 전에 재생성**한다:
   ```bash
-  python3 scripts/gen_screenshots.py            # 결정적 장면 33개 전체 재생성 → docs/image/*.svg
+  python3 scripts/gen_screenshots.py            # 결정적 장면 전체 재생성 → docs/image/*.svg
   python3 scripts/gen_screenshots.py 14-info    # 이름 매칭 장면만
   python3 scripts/gen_screenshots.py claude-suite  # 라이브 Claude 컷 4개(11/12/13/22, 실 API 호출)
   ```
   (Windows 박스에선 `python3` 대신 `py` — 예 `py scripts/gen_screenshots.py`.)
-- 저장 직후 `_redact_svg` 가 (1) 계정 PII(이메일·환영 배너 이름) 마스킹, (2) 한글 등
-  와이드 문자 자간 보정(Rich `textLength` 버그 교정)을 자동 적용한다 — 별도 작업 불필요.
+- 저장 직후 `_redact_svg` 가 (1) 계정 PII(이메일·환영 배너 이름·실 사용자명/호스트명),
+  (2) 실 세션 ID(`/remote-control` 이 띄우는 `…/code/session_…` 링크), (3) 한글 등 와이드
+  문자 자간 보정(Rich `textLength` 버그 교정)을 자동 적용한다.
+- **다만 리댁션을 믿고 grep 으로 확인하면 안 된다.** SVG 는 모든 글자를 벡터 path 로
+  굽기 때문에(폰트 비의존), 구운 뒤엔 **텍스트 검색이 아예 무력**하다 — grep 이 조용한
+  것은 아무 증거가 못 된다. 리댁션은 굽기 **이전** `<text>` 단계에서만 통하므로, 새로
+  새는 문자열(실 경로·링크·계정)은 거기서 못 잡으면 그대로 굳는다. 그래서 **실 데이터가
+  보이는 장면(특히 라이브 Claude 컷)은 공개 전 반드시 렌더해 눈으로 확인**한다. 실제로
+  라이브 컷에 실 세션 링크가 구워져 공개돼 있던 적이 있다(육안 확인으로 발견).
 - 시계·호스트명 등 환경값은 실제값이 박혀 그 부분만 diff 가 날 수 있다(무해).
 
 ## 테스트
