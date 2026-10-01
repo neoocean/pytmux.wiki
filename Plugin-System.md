@@ -218,8 +218,7 @@ pytmuxlib/plugins/
 | `ime-indicator` | 우상단 IME(한/영) 상태 배지 | 키 관찰 + 렌더 |
 | `claude-prompt-history` | Claude 프롬프트 히스토리(미리보기·팝업·점프) | 서버 입력 훅 + 모달 |
 | `claude-token-usage-view` | 사용 한도 막대 + 리셋 카운트다운 | status 흡수 + 모달 |
-| `claude-resume` | Claude 세션 자동 재개 보조 | 서버 훅 |
-| `claude-disable-feedback` | 비모달 피드백 오버레이 표시 필터 | 서버 필터 + 렌더 |
+| `claude-resume` | Claude 세션 리줌 피커(새 탭에서 `claude --resume`) | 서버 훅 |
 | `rec` | 패널 입출력 레코딩(기본 OFF) | 서버 출력 훅 |
 | `claude-code` | Claude Code 통합(스캔·상태·토큰·렌더 전체) | **모든 축** |
 

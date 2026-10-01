@@ -28,7 +28,7 @@
 10. [사례 5 — `claude-token-usage-view` (status 흡수)](#10-사례-5--claude-token-usage-view-status-흡수)
 11. [사례 6 — `ime-indicator` (키 관찰 + 렌더)](#11-사례-6--ime-indicator-키-관찰--렌더)
 12. [사례 7 — `claude-code` (모든 축 + 서버 믹스인)](#12-사례-7--claude-code-모든-축--서버-믹스인)
-    - [12.1 단일 훅 예 — `claude-disable-feedback`](#121-단일-훅-예--claude-disable-feedback)
+    - [12.1 단일 훅 예 — `claude-disable-feedback`(걷은 플러그인)](#121-단일-훅-예--claude-disable-feedback)
 13. [무게 규칙: 서버도 같은 코드를 읽는다](#13-무게-규칙-서버도-같은-코드를-읽는다)
 14. [플러그인 옵션과 영속](#14-플러그인-옵션과-영속)
 15. [테스트와 계약 검증](#15-테스트와-계약-검증)
@@ -59,7 +59,6 @@ pytmux 플러그인은 `pytmuxlib/plugins/<name>/` 하위의 **서브패키지**
 | `claude-token-usage-view` | 사용 한도 막대 + 리셋 카운트다운 | status 흡수 + 모달 | 작음 | [§10](#10-사례-5--claude-token-usage-view-status-흡수) |
 | `ime-indicator` | 우상단 IME(한/영) 상태 배지 | 키 관찰 + 렌더 | 작음 | [§11](#11-사례-6--ime-indicator-키-관찰--렌더) |
 | `claude-code` | Claude Code 통합 전체 | 모든 축(server_mixin 포함) | 큼 | [§12](#12-사례-7--claude-code-모든-축--서버-믹스인) |
-| `claude-disable-feedback` | 특정 안내 문구를 화면에서 숨김 | 서버 렌더 필터 | 작음(단일 훅) | [§12.1](#121-단일-훅-예--claude-disable-feedback) |
 
 `clock`/`calendar` 는 **작고 자족적**이라 새 플러그인을 만들 때 베끼기 가장 좋은 출발점입니다.
 
@@ -242,7 +241,7 @@ def _discover():
   `app` 인스턴스에 설치합니다(클래스가 아니라 인스턴스에 — 인스턴스마다 격리). 가벼운
   글루입니다.
 - **서버 믹스인 = `server_mixin()`**: 클래스 하나를 돌려주면, 코어가 그 클래스를 `Server`
-  의 **동적 베이스**로 합성합니다. 그래서 `set_autoresume`·`_scan_claude` 처럼 `server.py`
+  의 **동적 베이스**로 합성합니다. 그래서 `set_prompt_clear`·`_scan_claude` 처럼 `server.py`
   본문엔 없는 메서드가 런타임에 `Server` 에 합성돼 있을 수 있습니다(jump-to-def 가 안 닿으면
   믹스인 파일을 grep 하세요). import 시점에 합성되므로, 토글로는 메서드가 빠지지 않고
   훅이 무동작이 될 뿐입니다([§2.1](#21-지우지-않고-끄기--플러그인-관리-팝업)).
@@ -632,7 +631,7 @@ status 에 실은 데이터를 `getattr` 로 부드럽게 소비**하는 본보�
 기여(`server_status`/`client_status*`), 콘텐츠 렌더(`client_render`), 모달 팝업 다수, 그리고
 코어 서버에 동적 베이스로 합성되는 **서버 믹스인(`server_mixin`)** 까지. 토큰 회계·영속
 (`tokens.py`/`usagedb.py`/`usagelog.py`)과 패널 상태(`panestate.py`)도 자기 안에 둡니다.
-명령만 21개 규모입니다(시작 규칙·토큰 절감·자동 재개·권한 모드·자동 문서화 등).
+명령만 20개 규모입니다(설정 팝업·토큰 로그·사용 한도·모델·자동 재시도·자동 문서화 등).
 
 큰 규모라 본 가이드는 **개요**만 둡니다. 핵심은 이만한 기능도 **delete-to-disable 불변식을
 지킨다**는 것입니다 — 디렉토리를 지우면 모든 관련 명령·상태·렌더·서버 스캔이 사라지고
@@ -641,15 +640,21 @@ status 에 실은 데이터를 `getattr` 로 부드럽게 소비**하는 본보�
 
 > **`server_mixin` 의 무게 주의**: 서버 믹스인은 서버 프로세스에서 import 되므로 그 모듈
 > 트리도 textual 을 최상단 import 하면 안 됩니다([§13](#13-무게-규칙-서버도-같은-코드를-읽는다)).
-> 또한 믹스인이 합성하는 메서드(`set_autoresume`·`_scan_claude` 등)는 `server.py` 본문에
+> 또한 믹스인이 합성하는 메서드(`set_prompt_clear`·`_scan_claude` 등)는 `server.py` 본문에
 > 없으니, jump-to-def 가 안 닿으면 믹스인 파일을 grep 하세요.
 
 ### 12.1 단일 훅 예 — `claude-disable-feedback`
 
+> **이 플러그인은 2026-10 에 걷었습니다** — Claude Code 설정 `spinnerTipsEnabled: false`(시작
+> 팁)·`feedbackSurveyRate: 0`(세션 평가 배너)이 같은 일을 하기 때문입니다([[Dev-Guide-claude-disable-feedback]]).
+> 디렉토리를 지운 것만으로 기능이 사라졌으니 delete-to-disable 의 실증이기도 합니다.
+> `server_filter_rows` 훅 계약은 그대로 남아 있어, 아래는 **단일 훅 플러그인의 모양**을
+> 보여 주는 예로 읽으세요.
+
 `claude-code` 가 모든 축을 쓰는 거인이라면, `claude-disable-feedback` 은 그 반대편 —
-**단일 훅 하나**로 끝나는 가장 작은 플러그인입니다. 특정 안내 문구가 든 화면 행을 클라
-전송 직전에 가립니다. 원래 `claude-code` 안에 있었지만, 끄고 켤 수 있는 독립 기능이라
-자기 디렉토리로 분리했습니다.
+**단일 훅 하나**로 끝나는 가장 작은 플러그인이었습니다. 특정 안내 문구가 든 화면 행을 클라
+전송 직전에 가렸습니다. 원래 `claude-code` 안에 있었지만, 끄고 켤 수 있는 독립 기능이라
+자기 디렉토리로 분리했었습니다.
 
 핵심은 `server_filter_rows` 한 훅뿐입니다. 코어는 render 된 행 목록(행 = `[text, style]`
 런 목록)을 **클라 전송 직전에** 활성 플러그인들에 차례로 흘려 보내고, 각 플러그인은 행을

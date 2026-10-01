@@ -239,6 +239,27 @@ PTY 를 살린다. CLOEXEC 불변식을 정교하게 다뤘다(넘길 fd 만, ex
 
 ---
 
+## 2026-10-01~02 — Claude Code 가 스스로 하게 된 기능을 걷음
+
+Claude Code CLI 가 같은 일을 직접 하게 된 pytmux 기능 넷을 걷었다. 둘이 함께 있으면 서로
+방해하기 때문이다 — 예를 들어 CLI 가 한도 리셋을 기다리는 동안 pytmux 가 `continue` 를 치면
+CLI 의 대기가 끝나 버린다.
+
+- **피드백 문구 숨김(`claude-disable-feedback` 플러그인)** → `spinnerTipsEnabled: false` ·
+  `feedbackSurveyRate: 0`. 디렉토리를 지운 것만으로 기능이 사라져 delete-to-disable 을 다시
+  실증했다.
+- **시작 규칙(`claude-rules`)** → SessionStart 훅(턴을 쓰지 않고 컨텍스트에 더함) · `CLAUDE.md`.
+- **새 세션 자동 셋업(`auto-launch`)·idle 오토모드(`claude-auto-mode`)·`/rc` 메뉴 자동 Esc** →
+  CLI 2.1.284 부터 대화형 세션이 auto 모드로 시작(`permissions.defaultMode`) ·
+  `remoteControlAtStartup: true`.
+- **토큰 리밋 자동 재개(`auto-resume`·`prefix R`·`AR`/`⏳` 배지·`claude-auto-armed` 훅)** →
+  CLI 2.1.234 의 `autoContinueAtUsageLimit`(기본 on).
+
+전송 에러 자동 재시도(`auto-retry`)·세션 종료 토큰 화면·`claude-limit` 훅·권한모드 footer
+팝업·원격 제어 수동 토글은 그대로 남았다.
+
+---
+
 ## 관통하는 두 원칙
 
 시대를 가로질러 두 원칙이 거의 모든 구조 결정을 좌우했다.

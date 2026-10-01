@@ -598,7 +598,7 @@ Claude Code 가 실행 중인 탭에 상태 아이콘을 표시합니다.
 | **대사** | `r` | 실측 Δ%(실제 `/usage`) vs 추정 Σ(스크랩) 추세 대조 진단 |
 | **경고** | — | 포맷 미인식·반복 루프·장기 턴 등 상태 경고 설명 |
 | `/usage` | `u` | 숨은 세션으로 실측 한도 즉시 갱신([§11.8](#118-사용량-한도-조회-usage)) |
-| `시나리오` | `s` | 토큰 절감 설정 팝업([§11.7](#117-토큰-과사용-완화-설정-token-saver)) |
+| `시나리오` | `s` | Claude 설정 팝업([§11.7](#117-claude-보조-자동화-설정-claude-settings)) |
 
 `a` 로 계정 필터를 순환하고, 방향키로 스크롤, `Esc` 로 닫습니다. 모든 전환은 서버
 왕복 없이 즉시 이뤄집니다. 맨 위 요약줄에 `/usage` 로 확보한 **세션(5h)·주간 한도 %와
@@ -630,14 +630,17 @@ Claude Code 가 실행 중인 탭에 상태 아이콘을 표시합니다.
 깨지 않으면서, 세션을 닫고 나서도 마지막 사용량을 바로 확인할 수 있습니다
 (`auto-token-on-exit`, 기본 ON).
 
-### 11.4 토큰 리밋 자동 재개
+### 11.4 토큰 리밋에 걸렸을 때
 
-패널에서 돌리던 Claude Code 가 사용량 리밋에 걸려 멈추면, 출력에 표시된 **해제 시각을
-읽어 그 시각이 되면 자동으로 재개 메시지를 입력**합니다.
+패널에서 돌리던 Claude Code 가 사용량 리밋에 걸려 멈추면, 리셋 뒤 **Claude Code 가 스스로
+이어 갑니다**(CLI 2.1.234 부터 `autoContinueAtUsageLimit`, 기본 켜짐 · `/config` 의
+"Continue automatically at usage limit"). 그래서 pytmux 의 토큰 리밋 자동 재개는 걷었습니다
+— 둘이 함께 있으면 서로의 대기를 방해합니다.
 
-- `prefix R` — 패널마다 켜고 끕니다. 켜진 패널은 상태줄 왼쪽에 주황색 `AR` 배지가 뜹니다.
-
-![Claude 자동 재개](images/12-claude-autoresume.svg)
+- 원격 제어 세션이거나 리셋까지 24시간 넘게 남았으면 Claude Code 가 대기를 스스로 시작하지
+  않습니다. 그때는 `/rate-limit-options` → "Wait here, then continue automatically" 를 고르세요.
+- 일시적인 API·전송 에러로 멈춘 것은 pytmux 의 `auto-retry`(기본 ON)가 1→2→5분 간격으로
+  `계속` 을 넣어 다시 시도합니다.
 
 ### 11.5 권한모드 연동
 
@@ -646,18 +649,18 @@ Claude Code 가 패널 하단에 그리는 권한모드 footer(`auto mode on …
 
 ![권한 모드](images/13-perm-mode.svg)
 
-- `claude-auto-mode on` — idle 진입 시 자동으로 오토모드로 맞춥니다.
+새 세션은 Claude Code 2.1.284 부터 auto 모드로 시작합니다. 다른 모드로 시작하게 하려면
+Claude Code 설정 `permissions.defaultMode` 를 바꾸세요.
 
-### 11.6 시작 규칙
+### 11.6 시작 규칙 — SessionStart 훅
 
-- `claude-rules` — 시작 규칙을 편집해 두면 새 세션이나 `/clear` 직후 첫 프롬프트에
-  자동 주입됩니다.
+새 세션이나 `/clear` 뒤에 늘 넣고 싶은 지시는 Claude Code 의 **SessionStart 훅**으로
+컨텍스트에 더합니다(프롬프트 턴을 쓰지 않습니다). 늘 지킬 규칙은 `CLAUDE.md` 에 두세요.
+pytmux 의 `claude-rules`(규칙을 첫 프롬프트로 쳐 넣던 기능)는 걷었습니다.
 
-![Claude 시작 규칙](images/28-claude-rules.svg)
+### 11.7 Claude 보조 자동화 설정 (`claude-settings`)
 
-### 11.7 Claude 보조 자동화 설정 (`token-saver`)
-
-`token-saver`(별칭 `claude-settings`)로 **Claude 보조 설정 팝업**을 엽니다. 각 행을
+`claude-settings` 로 **Claude 보조 설정 팝업**을 엽니다. 각 행을
 `Enter`(또는 클릭)로 토글/순환합니다.
 
 > 이전의 토큰 과사용 자동 완화(컨텍스트 잔량 자동 정리·하드스톱 자동 `/compact`·실측
@@ -666,16 +669,15 @@ Claude Code 가 패널 하단에 그리는 권한모드 footer(`auto mode on …
 
 ![Claude 설정 팝업](images/23-token-saver.svg)
 
-- **토큰리밋 자동재개** — 리밋이 풀리는 시각에 자동으로 `continue` 를 보냅니다.
 - **세션 종료 시 토큰 사용량 화면** — 세션이 끝나면 한도 요약을 패널에 표시합니다.
-- **권한모드 자동 오토** — idle 진입 시 권한모드를 `auto` 로 맞춥니다(`bypass` 는 건드리지 않음).
+- **화면 깨짐 자동 완화** — 끔 / 응답 완료마다 / 깨짐 감지 시 중에서 순환합니다(Claude 패널을 다시 그려 잔상을 지움).
+- **auto 모드에서 yes/no 자동 «예»** — auto 모드 패널이 yes/no 를 물으면 이미 선택된 «예» 를 확정합니다.
 - **프롬프트 단위 클리어** — 응답이 끝날 때마다 진행상황을 문서화한 뒤 `/clear` 합니다.
 - **장기 턴 / 반복 루프 경고** — 한 턴이 너무 오래 돌거나(폭주 의심) 같은 출력이 반복되면
   (루프 의심) 상태줄에 `⚠` 배지로 알립니다(알림만, 자동 개입 없음).
 
-또한 **PTY 밖 알림 훅**으로 자리를 비웠을 때도 알림을 받을 수 있습니다 — 리밋 도달·무장된
-자동재개 시 `set-hook claude-limit 'run-shell …'`(또는 `claude-auto-armed`) 등으로 데스크톱
-알림·소리에 연결합니다(기본 미바인딩).
+또한 **PTY 밖 알림 훅**으로 자리를 비웠을 때도 알림을 받을 수 있습니다 — 리밋 도달 시
+`set-hook claude-limit 'run-shell …'` 등으로 데스크톱 알림·소리에 연결합니다(기본 미바인딩).
 
 ### 11.8 사용량 한도 조회 (`/usage`)
 
@@ -694,26 +696,21 @@ Claude 데스크탑 앱 **원격 제어**로 연결된 패널은 화면에 `Remo
 보입니다. 이 표시를 **클릭/터치**하면 정보 팝업이 열리고, 거기서 **`[r]`** 로 원격 제어를
 켜고 끕니다(해당 패널에 `/rc` 슬래시 명령을 주입).
 
+새 세션마다 원격 제어를 자동으로 켜려면 Claude Code 설정 `remoteControlAtStartup: true` 를
+쓰세요.
+
 ![Claude 원격 제어](images/25-remote-control.svg)
 
-### 11.10 새 세션 자동 셋업 (`auto-launch`)
+### 11.10 Claude Code 가 스스로 하게 된 것
 
-`auto-launch`(**기본 ON**)는 패널에서 Claude Code 가 **새로 시작될 때마다**(세션 시작
-감지) 다음을 **세션당 1회** 자동 적용합니다.
+다음 기능은 Claude Code 가 같은 일을 직접 하게 되어 pytmux 에서 걷었습니다(2026-10).
 
-- **`/rc` 주입** — 원격 제어(리모트 커넥션)를 켭니다. 화면에 이미 `Remote Control
-  active` 가 보이면(재접속·재시작 복원 등) **건너뛰어** 켜진 원격 제어를 도로 끄지
-  않습니다.
-- **권한모드 `auto` 유도** — 첫 idle 에서 권한모드를 `auto`(자동 수락)로 한 번 맞춥니다
-  (`shift+tab` 폐루프).
-
-`claude-auto-mode`(§11.5)가 idle 마다 **상시** auto 로 강제하는 것과 달리, `auto-launch`
-는 **세션 시작 1회**만 작동합니다 — 이후 사용자가 `shift+tab` 으로 바꾸면 다시 건드리지
-않습니다. `/rc` 제출과 권한 `shift+tab` 은 입력 프레임을 갈라 한 묶음으로 섞이지 않게
-보냅니다.
-
-- `auto-launch off` 로 끄고 `auto-launch on` 으로 켭니다(기본 ON). 설정은 `opts.json`
-  에 영속됩니다.
+| 걷은 pytmux 기능 | 대신 쓰는 Claude Code 설정 |
+|---|---|
+| 토큰 리밋 자동 재개(`auto-resume`·`prefix R`·`AR` 배지) | `autoContinueAtUsageLimit`(기본 켜짐) — §11.4 |
+| 시작 규칙(`claude-rules`) | SessionStart 훅 · `CLAUDE.md` — §11.6 |
+| 새 세션 자동 셋업(`auto-launch`)·idle 오토모드(`claude-auto-mode`)·`/rc` 메뉴 자동 닫기 | auto 모드가 기본(`permissions.defaultMode`) · `remoteControlAtStartup: true` |
+| 피드백 문구 숨김(`claude-disable-feedback`) | `spinnerTipsEnabled: false` · `feedbackSurveyRate: 0` |
 
 위 자동화 기능들로 Claude Code 토큰 사용을 절약할 수 있습니다.
 
@@ -1008,16 +1005,12 @@ tmux 의 윈도우 명령 이름과 별칭을 **둘 다** 받습니다.
 | 명령 | 동작 |
 |------|------|
 | `token-log` / `token-usage` | 토큰 사용량 팝업(기간·계정·세션 뷰 + 실측 한도) |
-| `token-saver` / `claude-settings` | Claude 보조 설정 팝업(자동재개·세션종료 토큰화면·오토모드·프롬프트 클리어·경고) |
+| `claude-settings` | Claude 보조 설정 팝업(세션종료 토큰화면·화면 깨짐 완화·auto 모드 자동 «예»·프롬프트 클리어·경고) |
 | `usage-view` | 사용 한도 막대 + 다음 리셋 카운트다운 화면 |
 | `claude-usage` / `usage-panel` | 그림자 `/usage` 갱신 / 한도 막대 그래프 |
 | `prompt-history` / `prompts` / `ph` | Claude 프롬프트 히스토리 팝업·미리보기 |
 | `model` | 모델·컨텍스트 변경 팝업(`/model` 주입) |
-| `claude-rules` | 시작 규칙 편집(새 세션/clear 후 자동 주입) |
-| `claude-auto-mode on\|off` | idle 시 권한모드 자동 오토모드 전환 |
-| `auto-launch on\|off` | 새 세션 시작 시 `/rc`(원격 제어)+권한 `auto` 1회 자동 적용(기본 ON) |
 | `auto-retry on\|off` | 전송 에러 1분 뒤 `계속` 자동 주입(기본 ON) |
-| `auto-resume on\|off` | 토큰 리밋 자동 재개 |
 | `prompt-clear on\|off` | 응답 완료마다 진행상황 문서화 + `/clear` |
 | `auto-token-on-exit on\|off` | 세션 종료 시 토큰 사용량 화면 표시(기본 ON) |
 
@@ -1054,9 +1047,8 @@ prefix 기본값은 `Ctrl-b` 입니다 (설정 `set prefix C-a` 등으로 변경
 | `prefix n` / `p` | 다음/이전 탭 | `prefix 1-9` | 탭 선택(1번부터) |
 | `prefix d` | detach(셸 유지) | `prefix [` | 스크롤백 모드 |
 | `prefix t` | 시계 모드 | `prefix l` | 직전 탭 |
-| `prefix Enter` | 메뉴 열기 | `prefix R` | 토큰리밋 자동재개 토글 |
+| `prefix Enter` | 메뉴 열기 | `prefix F12` | 중첩 시 prefix 패스스루 토글 |
 | `ESC` | 명령 모드 | `F12` | 명령 프롬프트 바로 열기 |
-| `prefix F12` | 중첩 시 prefix 패스스루 토글 | | |
 
 - `ESC` 명령 모드: `←↑↓→` 패널 이동, 위 방향키로 탭바 포커스, `h` Claude 헤더 포커스,
   `:` 명령 프롬프트.

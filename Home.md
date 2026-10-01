@@ -29,7 +29,7 @@ python3 pytmux.py
 
 ### Claude Code 플러그인
 - **[[Claude-Code-Plugins]]** — Claude Code 관련 플러그인 모음 + 설계 철학(습관 유지 범위 내 결정론적 토큰 과사용 완화, 비결정론적 억제 로드맵)
-- 심층 개발 가이드: [[Dev-Guide-claude-code]] · [[Dev-Guide-claude-token-usage-view]] · [[Dev-Guide-claude-prompt-history]] · [[Dev-Guide-claude-resume]] · [[Dev-Guide-claude-disable-feedback]]
+- 심층 개발 가이드: [[Dev-Guide-claude-code]] · [[Dev-Guide-claude-token-usage-view]] · [[Dev-Guide-claude-prompt-history]] · [[Dev-Guide-claude-resume]]
 
 ### 플랫폼 · 성능
 - **[[Why-pytmux-on-Windows]]** — Windows에서 tmux 대신 pytmux를 만든 이유

@@ -13,11 +13,10 @@ pytmux의 Claude Code 관련 기능은 한 가지 원칙을 공유합니다:
 즉 사용자는 평소처럼 Claude Code를 쓰고, pytmux는 **명시적이고 예측 가능한 규칙으로만** 낭비를 줄입니다. 현재 제공되는 모든 자동 개입은 규칙이 분명해 **동작이 재현 가능(reproducible)** 합니다:
 
 - **토큰 사용량 가시화** — 상태줄 배지·토큰 로그·`/usage` 실측 한도 대시보드로 "지금 얼마나 쓰고 있는지"를 항상 보이게.
-- **임계값 기반 자동 개입(token-saver)** — 잔량/사용률이 정해 둔 % 임계를 넘을 때만, 그것도 응답 완료 경계에서 1회 개입.
-- **컨텍스트 한도 도달 시 자동 `/compact`** — 하드스톱·잔량 부족 같은 *명시적 신호*에만 반응.
-- **자동 세션 재개·권한 모드·시작 규칙 주입** — 모두 트리거와 결과가 1:1로 정의된 규칙.
+- **옵트인 보조 동작(claude-settings)** — 켜 둔 것만, 그것도 응답 완료 경계에서 1회 개입.
+- **전송 에러 자동 재시도·프롬프트 단위 정리** — 모두 트리거와 결과가 1:1로 정의된 규칙. (토큰 리밋 뒤 이어 가기·권한 모드·시작 규칙은 이제 Claude Code 가 스스로 합니다 — 아래 「Claude Code 가 스스로 하게 된 것」 절.)
 
-이 결정론적 성격 덕분에 모든 자동 액션은 기본 OFF 또는 안전 기본값이며, 무장된 액션은 카운트다운(`⏳`)을 보여 주고 사용자가 입력하면 즉시 취소됩니다 — 즉 **예측 가능하고 되돌릴 수 있습니다.**
+이 결정론적 성격 덕분에 모든 자동 액션은 기본 OFF 또는 안전 기본값이며, 대기 중인 자동 재시도는 사용자가 입력하면 즉시 취소됩니다 — 즉 **예측 가능하고 되돌릴 수 있습니다.**
 
 ### 로드맵: 비결정론적 토큰 억제 (계획 — 아직 구현 전)
 
@@ -37,18 +36,18 @@ pytmux의 Claude Code 관련 기능은 한 가지 원칙을 공유합니다:
 
 ### claude-code — Claude Code 통합(토큰 모니터링·자동 개입·표시)
 
-가장 큰 플러그인입니다. Claude 패널 화면을 읽어 상태(idle/busy/limit)·토큰 사용량·5h 한도 근접도·컨텍스트 여유를 실시간 추적하고, 상태줄 좌하단에 **모델 배지·컨텍스트%·5h 사용률%·계정**을 표기합니다. 임계 도달 시 `⚠` 경고·`⏳` 자동액션 카운트다운·`💡` 모델 힌트 배지가 함께 뜹니다.
+가장 큰 플러그인입니다. Claude 패널 화면을 읽어 상태(idle/busy/limit)·토큰 사용량·5h 한도 근접도·컨텍스트 여유를 실시간 추적하고, 상태줄 좌하단에 **모델 배지·컨텍스트%·5h 사용률%·계정**을 표기합니다. 장기 턴·반복 루프면 `⚠` 경고 배지가 함께 뜹니다.
 
 ![실제 Claude Code가 pytmux 패널에서 실행 중](images/22-claude-real.svg)
 
 **주요 기능**
 
 - **모니터링** — 숨은 `/usage` 스크랩으로 실측 세션·주간 한도를 가져와 근사 분모를 대체.
-- **보조 자동화(옵트인, 결정론적)** — 토큰 리밋 자동 재개, 전송 에러 자동 재시도, idle 시 권한모드 자동 전환, 프롬프트 단위 정리(완료마다 doc+`/clear`), 세션 종료 시 토큰 화면.
-- **표시·팝업** — 토큰 로그(`token-log`), 사용 한도 막대(`usage-panel`), 모델 변경(`model`), 시작 규칙 편집(`claude-rules`).
+- **보조 자동화(옵트인, 결정론적)** — 전송 에러 자동 재시도, 프롬프트 단위 정리(완료마다 doc+`/clear`), 세션 종료 시 토큰 화면.
+- **표시·팝업** — 토큰 로그(`token-log`), 사용 한도 막대(`usage-panel`), 모델 변경(`model`).
 - **알림만** — 장기 턴·반복 루프 경고(`⚠`).
 
-![Claude 설정 팝업(token-saver)](images/23-token-saver.svg)
+![Claude 설정 팝업(claude-settings)](images/23-token-saver.svg)
 
 상태줄 토큰 영역을 클릭하면 **토큰 사용량 팝업**이 열립니다. 노트북 탭으로 기간(시/일/주/월)·계정·세션·한도 뷰를 한 번에 한 차원씩 보여 줍니다.
 
@@ -66,23 +65,17 @@ pytmux의 Claude Code 관련 기능은 한 가지 원칙을 공유합니다:
 
 ![사용 한도(/usage) 팝업](images/29-usage-panel.svg)
 
-토큰 리밋에 걸리면 출력의 해제 시각을 읽어 그때 자동으로 재개 메시지를 입력합니다(패널별 `AR` 배지).
+토큰 리밋에 걸린 뒤 이어 가기는 이제 Claude Code 가 스스로 합니다(`autoContinueAtUsageLimit`, 기본 on · `/config` 의 "Continue automatically at usage limit"). 그래서 pytmux 의 토큰 리밋 자동 재개는 걷었습니다.
 
-![자동 재개 켜짐 — 상태줄 AR 배지](images/12-claude-autoresume.svg)
-
-Claude가 그리는 권한모드 footer를 클릭하면 auto/default/plan 선택 팝업이 열립니다.
+Claude가 그리는 권한모드 footer를 클릭하면 auto/default/plan 선택 팝업이 열립니다. (새 세션은 Claude Code 2.1.284 부터 auto 모드로 시작합니다 — 다른 모드로 고정하려면 `permissions.defaultMode`.)
 
 ![권한 모드 선택 팝업](images/13-perm-mode.svg)
 
-`claude-rules`로 시작 규칙을 편집해 두면 새 세션이나 `/clear` 직후 첫 프롬프트에 자동 주입됩니다.
-
-![시작 규칙 편집(claude-rules)](images/28-claude-rules.svg)
-
-`/rc` 슬래시 명령으로 켜지는 **원격 제어**는 화면 표시를 클릭해 정보 팝업에서 `[r]`로 토글합니다. `auto-launch`(기본 ON)는 새 세션 시작마다 `/rc` 주입과 권한모드 `auto` 유도를 세션당 1회 적용합니다.
+`/rc` 슬래시 명령으로 켜지는 **원격 제어**는 화면 표시를 클릭해 정보 팝업에서 `[r]`로 토글합니다. 새 세션마다 원격 제어를 자동으로 켜려면 Claude Code 설정 `remoteControlAtStartup: true` 를 씁니다.
 
 ![원격 제어 팝업 — [r]로 /rc 토글](images/25-remote-control.svg)
 
-**주요 명령:** `token-saver` · `token-log` · `usage-panel` · `claude-usage` · `model` · `claude-rules`. **토글:** `auto-resume` · `auto-retry`(기본 on) · `auto-token-on-exit`(기본 on) · `claude-auto-mode` · `auto-launch`(기본 on) · `prompt-clear`.
+**주요 명령:** `claude-settings` · `token-log` · `usage-panel` · `claude-usage` · `model`. **토글:** `auto-retry`(기본 on) · `auto-token-on-exit`(기본 on) · `prompt-clear`.
 
 → 심층 개발 가이드: [[Dev-Guide-claude-code]]
 
@@ -134,21 +127,6 @@ Claude 패널에 입력한 프롬프트들을 시간순으로 기록하고 **미
 
 ---
 
-### claude-disable-feedback — 피드백 권유 문구 숨김
-
-Claude Code의 피드백 권유 표면 두 가지를 **폭을 유지한 채 공백으로 덮어 화면에서 가립니다**:
-
-1. 시작 팁 "Tip: Use /feedback to help us improve!"
-2. 세션 종료 평가 배너 "How is Claude doing this session? (optional)" + 평가 옵션 줄
-
-코어는 render 행을 클라 전송 직전에 `server_filter_rows` 훅으로만 이 플러그인에 흘려 보내므로, 플러그인이 없으면 행은 변형 없이 지나갑니다(no-op). 평가 배너는 세션이 *끝나는 순간* 떠 현재 실행 신호가 이미 떨어질 수 있어, 디바운스된 Claude 신호로 그 전이 창을 덮습니다. 표시만 가리고 키는 주입하지 않습니다(단일 Esc가 작동 중인 턴을 interrupt할 수 있어 폐기).
-
-옵션 없음 — 끄려면 디렉토리 삭제 또는 `:plugins`에서 토글하면 두 문구가 다시 보일 뿐입니다.
-
-→ 심층 개발 가이드: [[Dev-Guide-claude-disable-feedback]]
-
----
-
 ## Claude 보조 자동화 한눈에
 
 모든 항목은 **결정론적 규칙**이며, 사용자의 평소 사용 흐름을 끊지 않도록 설계됐습니다.
@@ -158,13 +136,24 @@ Claude Code의 피드백 권유 표면 두 가지를 **폭을 유지한 채 공�
 | 기능 | 결정론적 규칙(트리거 → 동작) | 습관 영향 최소화 방식 |
 |---|---|---|
 | 사용량 가시화 | 화면 스크랩 → 상태줄 배지·토큰 로그·`/usage` 한도 막대 | 표시만, 어떤 입력도 가로채지 않음 |
-| 토큰 리밋 자동 재개(`auto-resume`) | 출력의 해제 시각 도달 → 재개 메시지 입력 | 패널별 옵트인, `AR` 배지로 가시화 |
 | 전송 에러 자동 재시도(`auto-retry`, 기본 on) | 전송 에러 감지 → 재시도 | 사용자 의도 메시지만 재전송 |
-| 권한모드 자동 전환(`claude-auto-mode`) | idle 진입 → 권한모드 `auto` | `bypass`는 명시 의도라 건드리지 않음 |
 | 프롬프트 단위 정리(`prompt-clear`) | 응답 완료 경계 → 진행상황 문서화 + `/clear` | 옵트인, 완료 경계에서만 |
-| 시작 규칙 주입(`claude-rules`) | 새 세션/`/clear` 직후 첫 프롬프트 → 규칙 주입 | 사용자가 직접 작성한 규칙만 |
-| 무장 액션 카운트다운(`⏳`) | 토큰리밋 자동재개 대기 → 남은 초 표시 | 사용자 입력 시 즉시 취소 |
 | 장기 턴·반복 루프 경고(`⚠`) | 한 턴이 길거나 동일 출력 반복 → 경고 배지 | **알림만**, 자동 개입 없음 |
+
+## Claude Code 가 스스로 하게 된 것 (걷은 기능)
+
+아래 기능은 Claude Code CLI 가 같은 일을 직접 하게 되어 pytmux 에서 걷었습니다(2026-10). 둘이 함께 있으면 서로 방해하기 때문입니다 — 예를 들어 CLI 가 리셋을 기다리는 동안 pytmux 가 `continue` 를 치면 CLI 의 대기가 끝나 버립니다.
+
+| 걷은 pytmux 기능 | 이제 Claude Code 에서 |
+|---|---|
+| 토큰 리밋 자동 재개(`auto-resume`·`prefix R`·`AR` 배지·`⏳` 카운트다운) | `autoContinueAtUsageLimit`(2.1.234+, 기본 on · `/config` 의 "Continue automatically at usage limit") |
+| 시작 규칙 주입(`claude-rules`) | SessionStart 훅으로 컨텍스트 추가(턴을 쓰지 않음) · 늘 지킬 규칙은 `CLAUDE.md` |
+| 새 세션 자동 셋업(`auto-launch`)·idle 권한모드 자동 전환(`claude-auto-mode`)·`/rc` 메뉴 자동 Esc | 2.1.284 부터 대화형 세션이 auto 모드로 시작(`permissions.defaultMode` 로 바꿈) · 원격 제어 자동 연결은 `remoteControlAtStartup: true` |
+| 피드백 문구 숨김(`claude-disable-feedback` 플러그인) | `spinnerTipsEnabled: false`(시작 팁) · `feedbackSurveyRate: 0`(세션 평가 배너) — [[Dev-Guide-claude-disable-feedback]] |
+
+> Claude Code 는 **원격 제어 세션**이거나 리셋이 **24시간 넘게** 남았을 때는 대기를 스스로 시작하지 않습니다. 그때는 `/rate-limit-options` → "Wait here, then continue automatically" 를 고릅니다.
+
+권한모드 footer 팝업(수동 선택)과 원격 제어 수동 토글, 전송 에러 자동 재시도(`auto-retry`)는 그대로 남아 있습니다.
 
 ## 로드맵: 비결정론적 토큰 억제 (계획)
 

@@ -38,7 +38,7 @@ pytmux 안에서 동작하는 [Claude Code](https://claude.com/claude-code) 세�
 
 | 파일 | 역할 |
 |---|---|
-| `__init__.py` | 플러그인 진입점. `_ClaudeCodePlugin` 클래스(모든 레지스트리 훅 메서드)·명령 메타데이터·i18n 카탈로그·`token-saver` 팝업 행 정의·클라이언트 글루 설치(`attach_client`). |
+| `__init__.py` | 플러그인 진입점. `_ClaudeCodePlugin` 클래스(모든 레지스트리 훅 메서드)·명령 메타데이터·i18n 카탈로그·`claude-settings` 팝업 행 정의·클라이언트 글루 설치(`attach_client`). |
 | `claude.py` | **순수 함수 감지·파싱 레이어**. 화면 텍스트 → 상태(`claude_state`)·리밋·하드스톱·API 에러·사용량·모델·계정·권한모드·리셋 시각 파싱. textual·코어 미의존이라 단위 테스트가 쉽다. |
 | `servermixin.py` | `ServerClaudeMixin` — 런타임에 `Server` 의 동적 베이스로 합성되는 서버측 로직(`_scan_claude` 30Hz 스캔 루프·자동개입·토큰 커밋·DB 연결). |
 | `panestate.py` | `pane_init`/`pane_reset`/`pane_serialize`/`pane_restore` 훅이 위임. 패널별 Claude/토큰 필드(~50개)를 소유한다. |
@@ -46,16 +46,16 @@ pytmux 안에서 동작하는 [Claude Code](https://claude.com/claude-code) 세�
 | `usagedb.py` | SQLite 백엔드 — 스키마·마이그레이션(v1→v5)·insert/query·한도 스냅샷 이력(`limits` 테이블)·대사(reconcile). |
 | `usagelog.py` | 레코드 생성·버킷 집계(시/일/주/월×계정/세션)·신뢰 계정 판정·뷰 포맷. 클라가 라운드트립 없이 집계하는 순수 규칙. |
 | `usageprobe.py` | 숨은 `claude` 세션을 띄워 `/usage`·`/status` 패널을 스크랩하는 그림자 프로브(PTY/ConPTY). |
-| `clientstatus.py` | 하단 상태줄 Claude 세그먼트(모델 배지·컨텍스트%·5h%·계정·경고·카운트다운)와 클릭존. |
+| `clientstatus.py` | 하단 상태줄 Claude 세그먼트(모델 배지·컨텍스트%·5h%·계정·경고)와 클릭존. |
 | `clientrender.py` | 콘텐츠 레이어 위 Claude 프롬프트 헤더·footer 클릭존 스캔(`client_render` 훅). |
-| `screens.py` | textual 팝업(토큰 로그·사용량 한도·모델 변경·권한모드·시작 규칙 편집·`token-saver` 설정). 실제로 열 때 지연 import. |
+| `screens.py` | textual 팝업(토큰 로그·사용량 한도·모델 변경·권한모드·`claude-settings` 설정). 실제로 열 때 지연 import. |
 | `db/` | SQLite DB 파일이 사는 플러그인 하위 디렉터리(버전관리 제외·호스트 로컬). |
 
 **경량 규약**: `__init__.py` 는 textual 을 import 하지 않는다 — 서버 프로세스도
 `plugins.load()` 로 이 모듈을 읽기 때문이다. textual 화면(`screens.py`)과 서버 로직
 (`servermixin.py`)은 **실제로 필요할 때만** 함수 안에서 지연 import 한다.
 
-![token-saver 설정 팝업](images/plugin-claude-code.svg)
+![claude-settings 설정 팝업](images/plugin-claude-code.svg)
 
 ---
 
@@ -88,7 +88,6 @@ _ClaudeCodePlugin()` 싱글턴을 노출한다. 각 훅은 코어가 레지스�
 - `server_pane_overview(server, pane, info)` — 트리/개요에 Claude 상태·토큰 덧붙임.
 - `server_input(server, pane, data)` / `server_paste(server, pane, data)` — 사용자
   입력의 부수효과(프롬프트 추적 + 무장된 자동 액션 해제 — 사용자가 직접 이어받음).
-- `server_pending(server, pane)` — 무장된 자동 액션 카운트다운 `{kind, eta}`.
 - `server_usage_refresh(server)` (async) — 그림자 `/usage` 자동 갱신 1회.
 - `server_command(server, client, sess, action, msg)` — `set_*` 명령 액션 디스패치
   (명시적 if/elif 라우팅). 반환값 `'handled'`/`'send_full'`/`'broadcast'` 가 코어 후속을 지시.
@@ -110,7 +109,7 @@ _ClaudeCodePlugin()` 싱글턴을 노출한다. 각 훅은 코어가 레지스�
 - `client_statusbar_init` / `client_statusbar_update` / `client_statusbar` —
   하단 상태줄 Claude 세그먼트 초기화·흡수·렌더(`clientstatus`).
 - `handle_message(app, msg)` — 서버 `token_log` 회신 → `TokenLogScreen` 팝업.
-- `handle_command(app, c, args)` — `claude-rules`·`token-saver`·`token-log` 등 명령 핸들러.
+- `handle_command(app, c, args)` — `claude-settings`·`token-log`·`usage-panel` 등 명령 핸들러.
 
 > **훅 추가 패턴**: 새 기능이 코어의 어떤 지점에 붙어야 하면, 먼저 코어가 그
 > 지점에서 `registry.<hook>(...)` 를 부르는지 확인하고(없으면 코어에 훅 호출 추가),
@@ -121,7 +120,7 @@ _ClaudeCodePlugin()` 싱글턴을 노출한다. 각 훅은 코어가 레지스�
 
 ## 3. 서버 믹스인 합성 패턴
 
-`Server` 클래스(`server.py`)에는 `_scan_claude`·`set_autoresume`·`refresh_usage` 같은
+`Server` 클래스(`server.py`)에는 `_scan_claude`·`set_prompt_clear`·`refresh_usage` 같은
 메서드가 **소스에 없다**. 이들은 런타임에 합성된다:
 
 ```mermaid
@@ -168,7 +167,7 @@ busy 중에도 보이므로 busy 를 먼저):
 
 | 파서 | 의미 | 올바른 대응 |
 |---|---|---|
-| `claude_limit` | 사용량/rate 5h 리밋(시간 지나면 풀림) | 리셋 시각까지 대기 후 자동재개 |
+| `claude_limit` | 사용량/rate 5h 리밋(시간 지나면 풀림) | 상태 `limit` 표시·`claude-limit` 훅만 — 리셋 뒤 이어 가기는 Claude Code 가 스스로 한다(§5.2) |
 | `claude_context_hardstop` | 대화 컨텍스트가 꽉 참(시간이 지나도 안 풀림) | **즉시** `/compact` |
 | `claude_api_error` | 전송 에러(API Error·rate_limit_error·overloaded) | 백오프 후 "계속" 재시도 |
 
@@ -192,10 +191,8 @@ busy 중에도 보이므로 busy 를 먼저):
   산문·코드·git URL 의 임의 이메일과 RFC 예약 도메인(`example.com` 등)은 배제. 못
   잡으면 None → 서버가 "unknown" 으로 묶는다.
 - `claude_welcome` — 버전 splash 배너(`/clear`·세션 시작 = 컨텍스트 비워짐 신호).
-- `claude_remote_active` / `claude_remote_menu` / `claude_remote_blocked` — 원격 제어
-  (`/rc`) 상태·관리 메뉴·정책 차단.
 - `claude_feedback_prompt` — 세션 종료 피드백 배너.
-- `parse_usage` / `parse_inline_limit` / `parse_reset_delay` / `parse_reset_ts` —
+- `parse_usage` / `parse_inline_limit` / `parse_reset_ts` —
   `/usage` 패널·인라인 한도·리셋 시각 파싱.
 
 > **ReDoS 주의**: 여러 정규식이 길이 상한(`{1,9}`·`{1,64}` 등)으로 묶여 있다 — 무제한
@@ -207,24 +204,23 @@ busy 중에도 보이므로 busy 를 먼저):
 완료 알림 #22 때문). 한 패널당 흐름:
 
 1. **dirty 게이팅**: 마지막 스캔 이후 출력이 없으면(`_feed_seq` 불변) 스캔을 통째로
-   건너뛴다. 단 **프레임 카운터로 도는 디바운스**(완료 안정·헤더 미스·`/rc` 메뉴
-   디바운스·busy 이탈 확정)가 진행 중인 `pending` 패널은 화면이 정적이어도 계속 스캔.
+   건너뛴다. 단 **프레임 카운터로 도는 디바운스**(완료 안정·헤더 미스·busy
+   이탈 확정)가 진행 중인 `pending` 패널은 화면이 정적이어도 계속 스캔.
 2. `txt = screen_text(p.screen)` → `new_cl = claude_state(txt)`.
 3. **포맷 미인식 가시화**(§3.7): 파서가 None 인데 포그라운드 프로세스가 실제
    `claude` 면(`_fg_is_claude`, ps 검사라 throttle) `_update_fmt_unknown` 이 ⚠ 경고를
    세워 추적 중단을 가시화한다(화면 포맷과 무관한 ground-truth).
-4. 원격 제어 메뉴 자동 Dismiss·실측 한도 캡처(패널/인라인).
+4. 실측 한도 캡처(패널/인라인).
 5. **세션 경계 처리**:
-   - `None→Claude`: 토큰 누계 리셋·세션 id 부여·계정 재감지·시작 규칙 주입 예약·
-     auto-launch(`/rc`+권한 auto) 예약·컨텍스트 디바운스 해제.
+   - `None→Claude`: 토큰 누계 리셋·세션 id 부여·계정 재감지·컨텍스트 디바운스 해제.
    - 수동 `/clear`(환영 배너 새로 뜸): `_reset_token_session` 으로 누계 끊기.
    - `→None`: 예약 해제·권한모드 비움·`auto_token_on_exit` 발화(진짜 셸 복귀 교차검증).
 6. **토큰 step**: `tokens.parse_running_tokens(txt)` + `tokens.step(...)` 으로 응답
    peak 를 누계에 확정(`committed>0` → `_log_tokens` 영속).
 7. **busy 이탈 히스테리시스**(§3.4): busy→idle 첫 프레임은 리페인트 깜빡임일 수
    있어 연속 2프레임 idle 일 때만 응답 경계로 확정.
-8. **완료 경계 개입 분기**(busy→idle): 프롬프트 단위 클리어·자동 doc/clear·컨텍스트
-   잔량 정리·반복 루프 카운트·모델 힌트 평가(§5).
+8. **완료 경계 개입 분기**(busy→idle): 프롬프트 단위 클리어·반복 루프 카운트·
+   화면 깨짐 자동 완화(§5).
 
 상태 변화가 있으면 `True` 반환 → 코어가 broadcast 한다.
 
@@ -233,34 +229,40 @@ busy 중에도 보이므로 busy 를 먼저):
 ## 5. 보조 자동 개입과 트리거
 
 모든 개입은 **고정 규칙·임계값**이고 토글로 켜고 끈다(대부분 기본 OFF 또는 안전
-기본값). `token-saver` 팝업에서 토글하며 `opts.json` `plugin_opts` 에 영속한다.
+기본값). `claude-settings` 팝업에서 토글하며 `opts.json` `plugin_opts` 에 영속한다.
 
 > 이전의 토큰 과사용 자동 완화(실측 한도 게이트·컨텍스트 잔량 자동 정리·하드스톱 자동
 > `/compact`·예산 계획 유도·모델 과선택 힌트)는 제거됐다. 토큰 추적·표시는 유지되고,
 > 자동 개입은 아래의 옵트인 동작만 남는다.
 
-![token-saver 설정](images/23-token-saver.svg)
+![claude-settings 설정](images/23-token-saver.svg)
 
 ### 5.1 발화직전 재확인(공통 안전 패턴)
-시간 지연이 있는 모든 자동 주입(`_fire_resume`·`_fire_retry`)은 **발화 직전 화면을
+시간 지연이 있는 자동 주입(`_fire_retry`)은 **발화 직전 화면을
 재확인**한다 — 예약과 발화 사이에 사용자가 직접 대응했거나 화면이 바뀌었으면 주입을
 취소해 작업 중인 Claude 에 끼어들지 않는다. 또한 `server_input` 이 사용자 입력 시
 무장된 모든 타이머를 거둔다(사용자가 작업을 이어받음).
 
-### 5.2 토큰 리밋 자동재개 (`autoresume`)
-- 트리거: `claude_state == "limit"` + `parse_reset_delay` 로 리셋 시각 파싱.
-- `_maybe_schedule_resume` 가 `delay + 5초` 뒤 `_fire_resume` 예약.
-- `_fire_resume`: 화면이 **여전히 limit** 일 때만 `resume_msg`("continue") 주입.
-
-![자동재개](images/12-claude-autoresume.svg)
+### 5.2 토큰 리밋 — Claude Code 에 맡긴다 (자동재개 걷음)
+- 리밋 화면은 상태 `limit` 표시와 `claude-limit` 훅 이벤트만 낸다. pytmux 는 아무것도 주입하지 않는다.
+- 리셋 뒤 이어 가기는 Claude Code 가 스스로 한다(`autoContinueAtUsageLimit`, 2.1.234+ 기본 on ·
+  `/config` 의 "Continue automatically at usage limit"). 예전의 자동재개(`autoresume`)는 CLI 의
+  대기와 서로 방해해(대기 중에 들어온 `continue` 가 대기를 끝낸다) 걷었다.
+- 원격 제어 세션이거나 리셋이 24시간 넘게 남으면 CLI 가 대기를 스스로 시작하지 않는다 —
+  그때는 `/rate-limit-options` → "Wait here, then continue automatically".
 
 ### 5.3 전송 에러 자동 재시도 (`claude_auto_retry`, 기본 ON)
-- 트리거: `_hdr_claude`(디바운스된 Claude 신호) + `claude_api_error(txt)` + autoresume 미무장.
+- 트리거: `_hdr_claude`(디바운스된 Claude 신호) + `claude_api_error(txt)`.
 - 백오프 `_RETRY_DELAYS = (60, 120, 300)` — 1·2차 빠른 재시도 후 **5분 케이던스로 무기한**.
 - `_fire_retry`: 여전히 에러이고 busy 아닐 때만 "계속" 주입.
 
-### 5.4 권한모드 자동 전환 (`claude_auto_mode`)
-- idle 시 권한모드를 shift+tab 폐루프로 순환 주입. `bypass`(명시적 위험)는 불간섭.
+### 5.4 권한모드 — 수동 선택만 (자동 전환 걷음)
+- footer 클릭 팝업에서 고른 목표 모드까지 shift+tab 폐루프로 순환 주입(`set_claude_perm_mode`).
+  `bypass`(명시적 위험)는 가용할 때만 목록에 뜬다.
+- idle 마다 auto 로 맞추던 `claude_auto_mode` 와 새 세션 자동 셋업(`auto-launch`: `/rc` +
+  권한 auto)·`/rc` 메뉴 자동 Esc 는 걷었다 — Claude Code 2.1.284 부터 대화형 세션이 auto
+  모드로 시작하고(`permissions.defaultMode` 로 바꾼다), 원격 제어 자동 연결은
+  `remoteControlAtStartup: true` 가 한다.
 
 ![권한모드](images/13-perm-mode.svg)
 
@@ -382,12 +384,12 @@ unknown 폴딩(`fold_unknown`)·tzoff 기반 버킷 키(`bucket_key`)가 순수 
 ## 8. 클라이언트측 표시: 배지·렌더·팝업
 
 - **상태줄**(`clientstatus.py`): `init_defaults`(필드 설치)·`absorb`(status 흡수)·
-  `render_segs`(좌하단 세그먼트 — 모델 배지·컨텍스트%·토큰Σ·예산·카운트다운·경고 +
-  클릭존). 임계 80%/100% 에 노랑/빨강 ⚠, 무장된 자동 액션은 ⏳+남은 초.
+  `render_segs`(좌하단 세그먼트 — 모델 배지·컨텍스트%·토큰Σ·예산·경고 +
+  클릭존). 임계 80%/100% 에 노랑/빨강 ⚠.
 - **콘텐츠 레이어**(`clientrender.py`): `render` 가 Claude 프롬프트 헤더를 그리고
   `_scan_all_footer_zones` 가 권한모드·원격제어·busy interrupt 클릭존을 채운다.
 - **팝업**(`screens.py`, 지연 import): `TokenLogScreen`·`InfoScreen`(usage 한도)·
-  `ModelCtxScreen`·`PermModeScreen`·`RulesEditScreen`·`ClaudeSaverScreen`.
+  `ModelCtxScreen`·`PermModeScreen`·`ClaudeSaverScreen`.
 
 서버발 사용자 표면(원격 notice 등)은 서버가 `t()` 를 못 부르므로(로케일 미지) key+kw
 만 싣고 한국어 text 폴백을 동반, 클라가 `_notice_text` 로 번역한다. 플러그인 자체 토스트
@@ -400,7 +402,7 @@ unknown 폴딩(`fold_unknown`)·tzoff 기반 버킷 키(`bucket_key`)가 순수 
 ### 거대 파일 부분 읽기
 `servermixin.py`(~2천 줄)·`screens.py`(~1900 줄)·`__init__.py`(~1천 줄)는 한 컨텍스트에
 안 들어온다. `grep -n '^class \|^    def \|^def '` 로 위치를 잡고 Read offset/limit 으로
-관심 영역만 본다. 명령 라우팅은 명시적 if/elif 라 `grep '"set_autoresume"'` 처럼
+관심 영역만 본다. 명령 라우팅은 명시적 if/elif 라 `grep '"set_prompt_clear"'` 처럼
 문자열로 핸들러를 바로 찾을 수 있다.
 
 ### 새 감지 신호를 추가하려면

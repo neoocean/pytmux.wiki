@@ -132,7 +132,7 @@ OS 입력소스를 실측해 **입력 없이도 즉시** 따라옵니다.
 ### 🤖 claude-code — Claude Code 통합
 
 실행 중인 Claude Code 의 상태(대기 `○`/처리중 `◐`/리밋 `⊘`)·토큰·컨텍스트를 추적하고,
-권한모드·시작 규칙·자동 문서화 등 다양한 자동화를 제공합니다.
+권한모드 선택·전송 에러 자동 재시도·자동 문서화 등을 제공합니다.
 
 ![Claude Code 실행 — 상태 아이콘·토큰](images/22-claude-real.svg)
 
@@ -140,7 +140,7 @@ OS 입력소스를 실측해 **입력 없이도 즉시** 따라옵니다.
 
 ![권한모드 선택 팝업](images/13-perm-mode.svg)
 
-토큰 절감 설정(`token-saver`) — 자동 개입 토글·잔량 임계·실측 게이트:
+Claude 설정 팝업(`claude-settings`) — 옵트인 보조 동작 토글·장기 턴/반복 경고 임계:
 
 ![토큰 절감 설정 팝업](images/23-token-saver.svg)
 
@@ -158,10 +158,6 @@ OS 입력소스를 실측해 **입력 없이도 즉시** 따라옵니다.
 카운트다운을 한 탭으로 통합:
 
 ![토큰 팝업 — 한도(/usage) + 리셋 카운트다운](images/38-token-log-limit.svg)
-
-시작 규칙 편집(`claude-rules`) — 새 세션/`/clear` 후 프롬프트에 자동 주입:
-
-![시작 규칙 편집 — 멀티라인 에디터](images/28-claude-rules.svg)
 
 ### 📝 claude-prompt-history — 프롬프트 히스토리
 
@@ -203,8 +199,6 @@ Claude 패널에 입력한 프롬프트를 시간순으로 모아 팝업(`prompt
 
 - **rec** — `capture-output`(별칭 `capture-toggle`)으로 패널의 raw PTY 출력을 **무손실로
   기록**합니다(Claude 화면 문구 분석용, 깃헙 배포 기본 off).
-- **claude-disable-feedback** — Claude 의 피드백 권유 문구(시작 팁·세션 종료 평가 배너)를
-  화면에서 **조용히 숨깁니다**(서버 렌더 필터 단일 훅).
 
 ---
 
@@ -212,7 +206,7 @@ Claude 패널에 입력한 프롬프트를 시간순으로 모아 팝업(`prompt
 > `python3 scripts/gen_screenshots.py <필터>`(예: `31-prompt-history`). 새 장면을 추가하면
 > 같은 생성기에 등록하세요(수작업 캡처 금지).
 >
-> **Claude 컷(11·12·13·22)은 따로입니다** — `python3 scripts/gen_screenshots.py claude-suite`.
+> **Claude 컷(11·13·22)은 따로입니다** — `python3 scripts/gen_screenshots.py claude-suite`.
 > 합성 픽스처가 아니라 **진짜 `claude` 를 한 세션 띄워** 운전하므로 **실 API 호출**이
 > 일어나고(그래서 무인자 전체 생성에서 제외됩니다) **실 계정 화면**이 그대로 찍힙니다.
 > 모델은 촬영 시점 기본값을 따라가지 않도록 생성기가 고정합니다(`_SHOT_CLAUDE_MODEL`).

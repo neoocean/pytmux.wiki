@@ -86,7 +86,7 @@ config 파일에, 서버 옵션(단일 테두리·자동 이름 등)은 서버 �
 ### Claude · 고급(링크 행)
 `Enter`/클릭으로 전용 화면을 엽니다.
 
-- **Claude**: 토큰 절감 설정(token-saver) · 모델 선택 · 시작 규칙(claude-rules) · 토큰 로그
+- **Claude**: Claude 설정(claude-settings) · 모델 선택 · 토큰 로그
   → 자세한 내용은 [[Claude-Code-Plugins]]
 - **고급**: 플러그인 관리(plugins) · 키 바인딩 목록(list-keys)
 
