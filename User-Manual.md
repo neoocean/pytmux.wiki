@@ -1068,6 +1068,7 @@ tmux 의 윈도우 명령 이름과 별칭을 **둘 다** 받습니다.
 | `restart-server` | 작업 보존 재시작(셸/PTY 유지, 서버 코드만 교체) |
 | `restart-all` / `restart-check` | 세션유지 재시작 + 클라 relaunch / 그 드라이런 |
 | `version` | 클라/서버 버전·업타임 팝업 |
+| `about` | pytmux 정보 탭(셸 없는 탭) — 버전·업타임 · 웹사이트 · 만든 사람·이메일 · 앱 라이선스 · 의존성별 라이선스. 스크롤 ↑↓/PgUp·PgDn/g·G/휠, `q` 로 닫기 |
 | `detach` | 앱만 떼기(셸 유지) |
 | `kill-server` | 서버와 모든 탭/셸 종료 |
 | `help` / `commands` / `?` | 전체 명령 목록 |
