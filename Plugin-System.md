@@ -1,5 +1,12 @@
 # 플러그인 시스템 소개
 
+> **⚠ 2026-12 에 «플러그인» 개념이 제거됐습니다.** 아래 내용은 제거 전 구조의 역사적 기록입니다.
+> 시계·달력·ncd·mdir·Claude 연동 등 기능은 모두 그대로이고 pytmux 본체의 기능으로 들어왔습니다
+> (`:plugins` 화면·`pytmuxlib/plugins/` 디렉토리·delete-to-disable·훅 계약은 더 이상 없습니다).
+> 기능별 사용법은 [기능 안내](https://pytmux.woojinkim.org/guide/features) 를 보세요. 옛 플러그인
+> 스위치는 개별 설정 항목으로 처음 시작할 때 한 번 옮겨집니다(`exit-bang` · `prompt_history_bar` ·
+> `namesync_auto` · `ime_show` · `shell_integration` · `capture` 등).
+
 pytmux 의 기능 중 상당수(시계 오버레이, 달력, IME 상태 배지, Claude Code 통합 등)는
 **코어가 아니라 플러그인**으로 구현되어 있습니다. 이 페이지는 그 플러그인 시스템의
 **개념과 아키텍처**를 설명합니다. 실제로 플러그인을 하나 작성하는 단계별 가이드는

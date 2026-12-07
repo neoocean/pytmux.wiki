@@ -8,11 +8,11 @@
 - [[Single-Session-Model]]
 - [[Tmux-Feature-Comparison]]
 
-**플러그인**
+**기능 (옛 플러그인 기록)**
 - [[Plugin-System]]
 - [[Plugin-Authoring-Guide]]
 
-**Claude Code 플러그인**
+**Claude Code 기능**
 - [[Claude-Code-Plugins]]
 - [[Dev-Guide-claude-code]]
 - [[Dev-Guide-claude-token-usage-view]]

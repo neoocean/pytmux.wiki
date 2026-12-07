@@ -64,13 +64,11 @@ pytmux 는 셸 멀티플렉서에 더해, 패널에서 돌아가는 **Claude Cod
 - **마우스 + 키보드 + 메뉴** 세 가지 방식 모두로 제어(우클릭 컨텍스트 메뉴, `prefix :` 명령
   프롬프트, 자동완성·인자 이력).
 
-### 플러그인 시스템 (delete-to-disable)
+### 기본 제공 기능
 
 시계·달력·디렉토리 트리(ncd)·IME 한/영 배지·Claude Code 통합·프롬프트 히스토리·토큰 사용량
-화면·출력 캡처(REC) 등이 모두 `pytmuxlib/plugins/<name>/` 디렉토리 하나로 응집된
-**플러그인**입니다. 디렉토리를 지우면 그 기능이 명령·자동완성·렌더 어디에도 안 나타나고
-조용히 사라집니다(코어는 플러그인을 직접 import 하지 않고 레지스트리 훅 + `getattr`
-가드로만 닿습니다). `:plugins` 팝업으로 소프트 on/off 토글도 가능합니다.
+화면·출력 캡처(REC) 등은 모두 pytmux 본체에 들어 있고, 각 기능은 자기 설정 항목으로 끄고
+켭니다. (2026-12 이전에는 `pytmuxlib/plugins/<name>/` 의 «플러그인» 이었으나 그 개념을 걷었습니다.)
 
 ### 자작 VT 파서
 
@@ -123,12 +121,12 @@ egress 허용목록(`remote_allowed_hosts`)으로 나가는 대상을 제한할 
 - `serverpersist.py` — 레이아웃·resume·opts 영속 + `os.execv` 재시작.
 - `serverremote.py` — `RemoteLink` 페더레이션.
 
-> 일부 서버 메서드는 `server.py` 에 없고 런타임에 플러그인 믹스인으로 합성됩니다(예: Claude
-> 관련 기능). jump-to-def 가 안 닿으면 해당 플러그인 디렉토리를 봐야 합니다.
+> 일부 서버 메서드(Claude 관련 기능 등)는 `server.py` 가 아니라 `pytmuxlib/claude/` 등
+> 기능 디렉토리의 믹스인에 있습니다. jump-to-def 가 안 닿으면 그쪽을 보세요.
 
 ### 클라측
 
-- `client.py` — `build_client_app()` 팩토리(플러그인은 인스턴스 클로저로 부착).
+- `client.py` — `build_client_app()` 팩토리.
 - `clientwidgets.py` — MultiplexerView / TabBar / StatusBar.
 - `clientscreens.py` — 모달 화면들.
 - `clientutil.py` — 순수 유틸 / 키맵.
@@ -144,11 +142,10 @@ egress 허용목록(`remote_allowed_hosts`)으로 나가는 대상을 제한할 
 - `pty_backend.py` / `conpty.py` — PTY 백엔드(Windows ConPTY 포함).
 - `launcher.py` / `proc.py` / `keymap.py` / `i18n.py` — 부트스트랩·프로세스·키맵·다국어.
 
-### 플러그인
+### 기능 디렉토리
 
-`pytmuxlib/plugins/<name>/` 아래에 응집됩니다. `plugins/__init__.py` 의 `load()→Registry`
-가 서브패키지를 발견·import 합니다. 훅 계약(전부 duck-typed, 부재 시 no-op)은 이 한 곳에
-모여 있고, 플러그인 디렉토리 존재 자체가 발견 조건입니다(delete-to-disable).
+기능별 코드는 `pytmuxlib/claude/` 등 기능 디렉토리에 응집됩니다. 서버 명령은
+`servercmd._CMD_TABLE` 한 길로 등록됩니다.
 
 ---
 
@@ -248,7 +245,7 @@ python3 tests/run.py test_server    # 특정 모듈만
 ## 관련 문서
 
 - [[User-Manual]] — 설치부터 패널·탭·마우스·메뉴·명령·Claude 연동·운영까지 상세 사용법.
-- [[Plugin-System]] — 플러그인 시스템 개요와 기본 제공 플러그인 소개.
-- [[Plugin-Authoring-Guide]] — 플러그인 작성법, 훅 계약, delete-to-disable 원칙.
+- [기능 안내(소개 사이트)](https://pytmux.woojinkim.org/guide/features) — 기본 제공 기능별 사용법.
+- [[Plugin-System]] · [[Plugin-Authoring-Guide]] — 제거된 «플러그인» 구조의 역사적 기록.
 - [[Code-Review]] — 코드 감사·리뷰 기록.
 - [[Security-Audit]] — 보안 검토 항목과 강화 내역.

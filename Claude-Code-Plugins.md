@@ -1,5 +1,12 @@
 # Claude Code 플러그인
 
+> **⚠ 2026-12 에 «플러그인» 개념이 제거됐습니다.** 아래 내용은 제거 전 구조의 역사적 기록입니다.
+> 시계·달력·ncd·mdir·Claude 연동 등 기능은 모두 그대로이고 pytmux 본체의 기능으로 들어왔습니다
+> (`:plugins` 화면·`pytmuxlib/plugins/` 디렉토리·delete-to-disable·훅 계약은 더 이상 없습니다).
+> 기능별 사용법은 [기능 안내](https://pytmux.woojinkim.org/guide/features) 를 보세요. 옛 플러그인
+> 스위치는 개별 설정 항목으로 처음 시작할 때 한 번 옮겨집니다(`exit-bang` · `prompt_history_bar` ·
+> `namesync_auto` · `ime_show` · `shell_integration` · `capture` 등).
+
 pytmux 패널 안에서 돌아가는 [Claude Code](https://claude.com/claude-code) 세션을 **감시·보조·절감**하는 플러그인 묶음을 한곳에 모은 개요 페이지입니다. 각 플러그인은 독립 디렉토리(`pytmuxlib/plugins/<name>/`)로 존재하며, 디렉토리를 통째로 지우면 그 기능이 조용히 사라집니다(**delete-to-disable**) — 코어는 플러그인을 직접 import 하지 않고 레지스트리 훅으로만 닿기 때문입니다. 지우지 않고 끄려면 `:plugins`(플러그인 관리 팝업)에서 토글하면 됩니다.
 
 ![Claude Code 통합 쇼케이스](images/plugin-claude-code.svg)

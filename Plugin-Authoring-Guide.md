@@ -1,5 +1,12 @@
 # 플러그인 제작 심층 가이드
 
+> **⚠ 2026-12 에 «플러그인» 개념이 제거됐습니다.** 아래 내용은 제거 전 구조의 역사적 기록입니다.
+> 시계·달력·ncd·mdir·Claude 연동 등 기능은 모두 그대로이고 pytmux 본체의 기능으로 들어왔습니다
+> (`:plugins` 화면·`pytmuxlib/plugins/` 디렉토리·delete-to-disable·훅 계약은 더 이상 없습니다).
+> 기능별 사용법은 [기능 안내](https://pytmux.woojinkim.org/guide/features) 를 보세요. 옛 플러그인
+> 스위치는 개별 설정 항목으로 처음 시작할 때 한 번 옮겨집니다(`exit-bang` · `prompt_history_bar` ·
+> `namesync_auto` · `ime_show` · `shell_integration` · `capture` 등).
+
 이 페이지는 **pytmux 플러그인을 직접 만들려는 분**을 위한 실무 how-to 입니다. 디렉토리 구조,
 플러그인 객체(매니페스트)와 등록, **모든 훅의 시그니처와 발화 시점**, 서버 믹스인 vs 클라이언트
 믹스인, 렌더 훅, 플러그인 옵션·영속, 명령 등록, 테스트, 그리고 완성된 레퍼런스 플러그인을

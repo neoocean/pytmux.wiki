@@ -23,12 +23,12 @@ python3 pytmux.py
 - **[[Settings-Popup]]** — 통합 설정 팝업(`:settings`) 사용법
 - **[[Single-Session-Model]]** — 단일 세션 모델을 채용한 이유
 
-### 플러그인
-- **[[Plugin-System]]** — 플러그인 시스템 소개(delete-to-disable·Registry 훅)
-- **[[Plugin-Authoring-Guide]]** — 플러그인 제작 심층 가이드
+### 기능 (옛 «플러그인» — 2026-12 에 개념 제거, 기능은 본체로)
+- **[기능 안내(소개 사이트)](https://pytmux.woojinkim.org/guide/features)** — 기본 제공 기능별 사용법
+- 옛 기록(역사): [[Plugin-System]] · [[Plugin-Authoring-Guide]]
 
-### Claude Code 플러그인
-- **[[Claude-Code-Plugins]]** — Claude Code 관련 플러그인 모음 + 설계 철학(습관 유지 범위 내 결정론적 토큰 과사용 완화, 비결정론적 억제 로드맵)
+### Claude Code 기능
+- **[[Claude-Code-Plugins]]** — Claude Code 관련 기능 모음 + 설계 철학(습관 유지 범위 내 결정론적 토큰 과사용 완화, 비결정론적 억제 로드맵)
 - 심층 개발 가이드: [[Dev-Guide-claude-code]] · [[Dev-Guide-claude-token-usage-view]] · [[Dev-Guide-claude-prompt-history]] · [[Dev-Guide-claude-resume]]
 
 ### 플랫폼 · 성능

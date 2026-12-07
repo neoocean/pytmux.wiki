@@ -1,11 +1,10 @@
 # pytmux 화면 갤러리
 
-pytmux 본체와 기본 제공 플러그인들의 주요 화면을 한눈에 모았습니다. 모든 스크린샷은
+pytmux 의 주요 화면을 한눈에 모았습니다. 모든 스크린샷은
 **실제 클라이언트를 헤드리스로 운전해 자동 생성**합니다(`python3 scripts/gen_screenshots.py`)
 — 수작업 캡처가 아니라 코드가 그리는 실제 프레임입니다.
 
-> 처음 쓰신다면 [[User-Manual]], 플러그인을 만들려면
-> [[Plugin-Authoring-Guide]] 를 보세요.
+> 처음 쓰신다면 [[User-Manual]] 을 보세요.
 
 ---
 
@@ -95,11 +94,10 @@ ssh 안에서 pytmux 를 또 띄우는 중첩 대신, 다른 머신의 pytmux �
 
 ---
 
-## 7. 플러그인
+## 7. 기본 제공 기능
 
-아래 기능은 모두 `pytmuxlib/plugins/<name>/` 디렉토리 하나로 응집된 **플러그인**입니다.
-디렉토리를 지우면 그 기능이 명령·자동완성·렌더 어디에도 안 나타나고 조용히 사라집니다
-(**delete-to-disable**). 만드는 법은 [[Plugin-Authoring-Guide]].
+아래는 pytmux 본체에 들어 있는 기본 제공 기능입니다(2026-12 이전에는 «플러그인» 으로
+불렸습니다). 기능별 사용법은 [기능 안내](https://pytmux.woojinkim.org/guide/features).
 
 ### 🕐 clock — 큰 블록 시계
 
@@ -204,9 +202,9 @@ Claude 패널에 입력한 프롬프트를 시간순으로 모아 팝업(`prompt
 
 ![블록 요약 판 — ok·err 표식과 명령·작업 디렉토리](images/54-blocks-summary.svg)
 
-### 그 밖의 플러그인 (전용 화면 없음)
+### 그 밖의 기능 (전용 화면 없음)
 
-화면 없이 동작하거나 다른 화면을 거드는 플러그인입니다.
+화면 없이 동작하거나 다른 화면을 거드는 기능입니다.
 
 - **rec** — `capture-output`(별칭 `capture-toggle`)으로 패널의 raw PTY 출력을 **무손실로
   기록**합니다(Claude 화면 문구 분석용, 깃헙 배포 기본 off).

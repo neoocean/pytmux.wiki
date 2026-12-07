@@ -115,7 +115,7 @@ tmux 가 제공하는 기능들을 검토해 pytmux 가 갖추면 좋을 기능�
 | **사용자 키 바인딩** | bind-key / unbind-key | 설정 `bind <key> <command>` + 런타임 `bind-key`/`unbind-key [-a]`/`list-keys`(tmux C-x 표기 정규화) | P1 | ✅ |
 | **설정 리로드** | `source-file` | `source-file [path]` 로 재시작 없이 prefix/색/키맵/바인딩 재적용 | P1 | ✅ |
 | **옵션 체계** | set/setw (server/session/window/pane) | 런타임 `set <opt> <val>` 적용 + `show-options` 조회(클라 옵션), 윈도우 옵션은 `setw` | P2 | ✅ |
-| **통합 설정 화면(고유)** | (tmux 없음) | `settings`(별칭 `config`/`preferences`) — config 파일·런타임 명령·서버 opts·플러그인 전용 화면에 흩어진 설정을 **한 화면**에서. 좌측 **세로 카테고리 탭**(클릭·Tab 으로 그 카테고리로 스크롤), ←→ 값 변경(선택지 펼쳐 현재값 강조·즉시 적용), 문자열 Enter 입력, 플러그인 설정은 링크. **config-scoped 설정은 사용자 config 파일에 자동 기록**(주석·바인딩 보존→재시작 유지) | P2 | ✅ |
+| **통합 설정 화면(고유)** | (tmux 없음) | `settings`(별칭 `config`/`preferences`) — config 파일·런타임 명령·서버 opts·기능별 전용 화면에 흩어진 설정을 **한 화면**에서. 좌측 **세로 카테고리 탭**(클릭·Tab 으로 그 카테고리로 스크롤), ←→ 값 변경(선택지 펼쳐 현재값 강조·즉시 적용), 문자열 Enter 입력, 기능별 설정은 링크. **config-scoped 설정은 사용자 config 파일에 자동 기록**(주석·바인딩 보존→재시작 유지) | P2 | ✅ |
 | **command-alias / if-shell / run-shell** | 동명 | `alias` 설정·`if-shell`/`run-shell`(출력은 버퍼+모달) | P3 | ✅ |
 | **hooks** | set-hook | `set-hook <event> <cmd>` (client-attached/after-new-window/alert-bell) | P3 | ✅ |
 
@@ -143,7 +143,7 @@ tmux 가 제공하는 기능들을 검토해 pytmux 가 갖추면 좋을 기능�
 | 기능 | tmux 대응 | pytmux 적용 | 우선순위 | 상태 |
 |------|-----------|-------------|:---:|:---:|
 | **Claude Code 상태 아이콘(고유)** | — | 패널 화면 휴리스틱으로 Claude Code 상태를 판별해 탭에 아이콘 표시: 대기 ○ / 처리중 ◐ / 리밋 멈춤 ⊘ (Claude 실행 탭에만) | P2 | ✅ |
-| **Claude 프롬프트 히스토리(고유, 플러그인)** | — | Claude 패널에 입력한 프롬프트를 패널별 시간순으로 모아 `prompt-history`(별칭 `prompts`·`ph`) 팝업으로 보거나 그 위치로 점프, `:` 작성 중엔 직전 프롬프트를 미리보기로 표시(`claude-prompt-history` 플러그인). 타이핑·**붙여넣기(모바일 받아쓰기/자동완성 포함)** 모두 추적. (옛 패널-내부 '스티키 헤더'는 2026-06 제거되고 이 플러그인으로 대체됨) | P2 | ✅ |
+| **Claude 프롬프트 히스토리(고유)** | — | Claude 패널에 입력한 프롬프트를 패널별 시간순으로 모아 `prompt-history`(별칭 `prompts`·`ph`) 팝업으로 보거나 그 위치로 점프, `:` 작성 중엔 직전 프롬프트를 미리보기로 표시(`claude-prompt-history` 플러그인). 타이핑·**붙여넣기(모바일 받아쓰기/자동완성 포함)** 모두 추적. (옛 패널-내부 '스티키 헤더'는 2026-06 제거되고 이 플러그인으로 대체됨) | P2 | ✅ |
 | **Claude 토큰/컨텍스트 표시(고유, best-effort)** | — | 활성 Claude 패널 화면에서 컨텍스트 사용률/토큰 수를 휴리스틱으로 추출해 하단 상태줄에 `ctx NN%` / `NNk tok` 표시(Claude 가 고정 위치로 출력하진 않으므로 감지되는 경우에만). 상태줄 토큰 영역을 클릭하면 **노트북 탭(기간/계정/세션/한도/대사/경고) 토큰 사용량 팝업** — 시간 뷰는 시각별 5h 한도 계단식 막대, 한도 뷰는 `/usage` 실측 막대+리셋 카운트다운 | P3 | ✅ |
 | **Claude 보조 자동화 설정(고유)** | — | `claude-settings` 명령으로 **설정 팝업**을 열어 옵트인 보조 동작을 토글: 세션 종료 시 토큰 화면 · 화면 깨짐 자동 완화 · auto 모드에서 yes/no 자동 «예» · 프롬프트 단위 정리(완료마다 doc+/clear) · 장기 턴/반복 루프 경고(⚠ 알림만). 전송 에러 자동 재시도(`auto-retry`, 기본 ON)는 명령으로 토글. 안전 게이트: 발화직전 재확인·디바운스·busy 취소. (이전의 컨텍스트 잔량 자동 정리·하드스톱 자동 `/compact`·실측 한도 게이트·일/세션/계정 예산·모델 과선택 힌트는 제거됨. 토큰리밋 자동재개·idle 시 권한모드 자동 오토는 Claude Code 가 스스로 하게 되어 2026-10 에 걷음 — [[Claude-Code-Plugins]]) | P2 | ✅ |
 | **패널 출력 캡처(고유, 진단)** | — | 각 패널의 raw PTY 출력을 `<sock>.capture/pane-<id>.log` 로 무손실 기록(탭/패널 매핑은 `sessions.log`). Claude 화면 문구 분석·감지 정규식 보강용. **기본 ON**, `capture-output [on\|off]` 로 토글, 상태줄 `REC` 표시. 상태는 `<sock>.opts.json` 에 영속(서버·클라이언트 재시작 유지) | P2 | ✅ |
