@@ -2,7 +2,7 @@
 
 **pytmux** 는 Python/Textual 기반의 tmux 유사 터미널 멀티플렉서입니다. 단일 서버(데몬)–
 다중 클라이언트 구조로 동작하며 **Windows·macOS·Linux** 를 모두 네이티브로 지원하고,
-Claude Code 토큰 추적/절감과 ssh 원격 페더레이션을 내장합니다.
+Claude Code 상태 감시·사용량 배지와 ssh 원격 페더레이션을 내장합니다.
 
 ![첫 실행 화면](images/01-first-run.svg)
 
@@ -28,8 +28,8 @@ python3 pytmux.py
 - 옛 기록(역사): [[Plugin-System]] · [[Plugin-Authoring-Guide]]
 
 ### Claude Code 기능
-- **[[Claude-Code-Plugins]]** — Claude Code 관련 기능 모음 + 설계 철학(습관 유지 범위 내 결정론적 토큰 과사용 완화, 비결정론적 억제 로드맵)
-- 심층 개발 가이드: [[Dev-Guide-claude-code]] · [[Dev-Guide-claude-token-usage-view]] · [[Dev-Guide-claude-prompt-history]] · [[Dev-Guide-claude-resume]]
+- **[[Claude-Code-Plugins]]** — Claude Code 관련 기능 모음(상태 감시 · 사용량 배지 · 프롬프트 이력 · 세션 재개)
+- 심층 개발 가이드: [[Dev-Guide-claude-code]] · [[Dev-Guide-claude-prompt-history]] · [[Dev-Guide-claude-resume]]
 
 ### 플랫폼 · 성능
 - **[[Why-pytmux-on-Windows]]** — Windows에서 tmux 대신 pytmux를 만든 이유

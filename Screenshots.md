@@ -129,33 +129,19 @@ OS 입력소스를 실측해 **입력 없이도 즉시** 따라옵니다.
 
 ### 🤖 claude-code — Claude Code 통합
 
-실행 중인 Claude Code 의 상태(대기 `○`/처리중 `◐`/리밋 `⊘`)·토큰·컨텍스트를 추적하고,
-권한모드 선택·전송 에러 자동 재시도·자동 문서화 등을 제공합니다.
+실행 중인 Claude Code 의 상태(대기 `○`/처리중 `◐`/리밋 `⊘`)를 탭에 표시하고, 상태줄에
+**사용량 배지**(5h·주간 한도 사용률 · `ctx:N%` · 모델 이름)를 붙입니다. 한도 배지는 Claude
+Code 의 `/usage` 와 같은 Anthropic OAuth 사용량 API 에서 읽고, 누르면 지금 다시 읽습니다
+(`claude-usage`). 권한모드 선택 등을 제공합니다.
 
-![Claude Code 실행 — 상태 아이콘·토큰](images/22-claude-real.svg)
+![Claude Code 실행 — 상태 아이콘·사용량 배지](images/22-claude-real.svg)
 
 권한모드 footer 클릭 → 선택 팝업(auto/default/plan):
 
 ![권한모드 선택 팝업](images/13-perm-mode.svg)
 
-Claude 설정 팝업(`claude-settings`) — 옵트인 보조 동작 토글·장기 턴/반복 경고 임계:
-
-![토큰 절감 설정 팝업](images/23-token-saver.svg)
-
-토큰 사용량(`token-log`) — 노트북 탭(기간/계정/세션/한도/대사/경고)+서브옵션+요약줄.
-한 번에 한 차원만 보이는 2026-06-12 재설계:
-
-![토큰 사용량 팝업 — 일별 뷰](images/24-token-log.svg)
-
-시간 뷰 — 시각별 세션 5h 한도 누적%를 초록/노랑/빨강 **계단식 가로 막대**로, 옆에 주간
-(1w%) 열을 둡니다(권위 `/usage` 실측을 시각 단위로 조인):
-
-![토큰 팝업 — 시간별 5h 한도 계단식 막대](images/37-token-log-hour.svg)
-
-한도 뷰 — `/usage` 막대(세션 5h·주 전체·주 Sonnet)·현재 창 추정 Σ·다음 리셋 블록-숫자
-카운트다운을 한 탭으로 통합:
-
-![토큰 팝업 — 한도(/usage) + 리셋 카운트다운](images/38-token-log-limit.svg)
+> pytmux 가 토큰을 직접 세던 화면(토큰 사용량 팝업 · 사용 한도 화면 · Claude 설정 팝업)은
+> 2026-12 에 은퇴했습니다 — 사용량은 Claude Code 의 `/usage` 와 위 배지로 봅니다.
 
 ### 📝 claude-prompt-history — 프롬프트 히스토리
 
@@ -163,13 +149,6 @@ Claude 패널에 입력한 프롬프트를 시간순으로 모아 팝업(`prompt
 으로 보거나, `:` 작성 중엔 직전 프롬프트를 미리보기로 띄웁니다.
 
 ![프롬프트 히스토리 팝업 — 시간순](images/31-prompt-history.svg)
-
-### 📊 claude-token-usage-view — 사용 한도 + 리셋 카운트다운
-
-`usage-view` 로 Claude 사용 한도 막대(% 우측정렬)와 다음 리셋까지 블록-숫자 카운트다운을
-한 화면에 보여줍니다.
-
-![usage-view — 한도 막대 + 리셋 카운트다운](images/30-usage-view.svg)
 
 ### 🧾 p4-show-submitted-changelists — 퍼포스 CL 목록
 
@@ -206,8 +185,7 @@ Claude 패널에 입력한 프롬프트를 시간순으로 모아 팝업(`prompt
 
 화면 없이 동작하거나 다른 화면을 거드는 기능입니다.
 
-- **rec** — `capture-output`(별칭 `capture-toggle`)으로 패널의 raw PTY 출력을 **무손실로
-  기록**합니다(Claude 화면 문구 분석용, 깃헙 배포 기본 off).
+- 패널 출력을 파일로 기록하던 **rec**(출력 캡처 · replay)는 2026-12 에 은퇴했습니다.
 
 ---
 

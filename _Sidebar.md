@@ -15,7 +15,6 @@
 **Claude Code 기능**
 - [[Claude-Code-Plugins]]
 - [[Dev-Guide-claude-code]]
-- [[Dev-Guide-claude-token-usage-view]]
 - [[Dev-Guide-claude-prompt-history]]
 - [[Dev-Guide-claude-resume]]
 

@@ -83,12 +83,14 @@ config 파일에, 서버 옵션(단일 테두리·자동 이름 등)은 서버 �
 | status-left / status-right | str | 좌/우 상태줄 포맷 문자열 |
 | status-bg / status-fg | str | 상태줄 배경/전경 색 |
 
-### Claude · 고급(링크 행)
-`Enter`/클릭으로 전용 화면을 엽니다.
+### Claude
+옵트인 보조 동작 토글 셋 — auto 모드에서 yes/no 자동 «예»(`claude-auto-yes`) · Claude 화면 깨짐
+자동 완화(`claude-auto-redraw`) · 프롬프트 단위 클리어(`prompt-clear`).
+→ 자세한 내용은 [[Claude-Code-Plugins]]. (예전의 Claude 설정 팝업 · 모델 선택 · 토큰 로그 링크
+행은 그 화면들과 함께 2026-12 에 은퇴했습니다.)
 
-- **Claude**: Claude 설정(claude-settings) · 모델 선택 · 토큰 로그
-  → 자세한 내용은 [[Claude-Code-Plugins]]
-- **고급**: 플러그인 관리(plugins) · 키 바인딩 목록(list-keys)
+### 고급(링크 행)
+`Enter`/클릭으로 전용 화면을 엽니다 — 키 바인딩 목록(list-keys).
 
 ### 키 (읽기 전용)
 `키` 탭은 ESC 모드·prefix 모드의 내장 키와 사용자 바인딩을 **읽기 전용 레퍼런스**로

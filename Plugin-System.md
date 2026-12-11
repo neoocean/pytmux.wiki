@@ -5,7 +5,10 @@
 > (`:plugins` 화면·`pytmuxlib/plugins/` 디렉토리·delete-to-disable·훅 계약은 더 이상 없습니다).
 > 기능별 사용법은 [기능 안내](https://pytmux.woojinkim.org/guide/features) 를 보세요. 옛 플러그인
 > 스위치는 개별 설정 항목으로 처음 시작할 때 한 번 옮겨집니다(`exit-bang` · `prompt_history_bar` ·
-> `namesync_auto` · `ime_show` · `shell_integration` · `capture` 등).
+> `namesync_auto` · `ime_show` · `shell_integration` 등).
+>
+> **은퇴 메모(2026-12)**: 이 기록에 나오는 `claude-token-usage-view`(사용 한도 화면)와 `rec`(출력 캡처)는
+> 은퇴했고, `claude-code` 의 토큰 회계·토큰 DB·토큰 팝업도 걷었습니다 — [[Claude-Code-Plugins]] 의 «은퇴한 것».
 
 pytmux 의 기능 중 상당수(시계 오버레이, 달력, IME 상태 배지, Claude Code 통합 등)는
 **코어가 아니라 플러그인**으로 구현되어 있습니다. 이 페이지는 그 플러그인 시스템의
